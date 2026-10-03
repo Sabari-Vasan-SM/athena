@@ -2,6 +2,7 @@ import { SAST_LANGUAGES, type SastLanguage, type SastRule } from '../sast/rule.j
 import { SAST_RULES } from '../sast/rules/index.js';
 import { SECRET_PATTERNS } from '../security/secrets.js';
 import { listRules } from './rules.js';
+import { IAC_RULES } from '../iac/rules.js';
 
 /**
  * `docs/coverage.md`, generated from the rule registries so it can't drift from the
@@ -48,7 +49,7 @@ export function renderCoverageMatrix(): string {
     `| Secrets | \`athena-secrets\`: ${SECRET_PATTERNS.length} patterns | Gitleaks, Trivy |`,
     '| Vulnerable dependencies | Ecosystem audit tools: npm, pnpm, pip-audit, govulncheck, cargo audit, composer audit | OSV-Scanner, Trivy |',
     `| Code (SAST) | \`athena-sast\`: ${SAST_RULES.length} rules for ${SAST_LANGUAGES.map((l) => LANGUAGE_NAME[l]).join(', ')} | Semgrep (local config only) |`,
-    '| Infrastructure as code | See [Infrastructure as code](#infrastructure-as-code) | Trivy (misconfiguration) |',
+    `| Infrastructure as code | \`athena-iac\`: ${IAC_RULES.length} rules for Dockerfiles, Kubernetes, Terraform, GitHub Actions and Compose | Trivy (misconfiguration) |`,
     `| Change review | \`athena-review\`: ${reviewRules.length} checks on a diff | — |`,
     '| Licences, SBOM, maintainability | Not yet (planned for 0.7.0) | — |',
     '',
@@ -70,7 +71,9 @@ export function renderCoverageMatrix(): string {
   out.push(
     '## Infrastructure as code',
     '',
-    'Not covered by a built-in engine in this version. Trivy reports misconfigurations when it is installed.',
+    'Only literal configuration is evaluated. Values that come from Terraform variables, locals, modules or functions, `${…}` substitutions in Compose and Kubernetes files, and Helm/Go templates are **not evaluated** (counted in each scan\'s coverage, never guessed). Settings that are merely absent (for example no `allowPrivilegeEscalation`) are not flagged.',
+    '',
+    ...ruleTable([...IAC_RULES].sort((a, b) => a.id.localeCompare(b.id))),
     '',
     '## Secrets',
     '',

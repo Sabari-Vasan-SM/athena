@@ -1,6 +1,7 @@
 import type { Category } from '../findings/finding.js';
 import { SECRET_PATTERNS } from '../security/secrets.js';
 import { SAST_RULES } from '../sast/rules/index.js';
+import { IAC_RULES } from '../iac/rules.js';
 
 /**
  * Metadata for Athena's own rules: what `athena explain <ruleId>` prints, and what
@@ -75,7 +76,9 @@ const sastRules: RuleInfo[] = SAST_RULES.map((r) => ({
   ...(r.helpUrl ? { helpUrl: r.helpUrl } : {}),
 }));
 
-export const RULES: ReadonlyMap<string, RuleInfo> = new Map([...secretRules, ...OTHER_RULES, ...sastRules].map((r) => [r.id, r]));
+const iacRules: RuleInfo[] = IAC_RULES.map((r) => ({ id: r.id, category: 'iac', title: r.title, description: r.description, help: r.help, cwe: r.cwe }));
+
+export const RULES: ReadonlyMap<string, RuleInfo> = new Map([...secretRules, ...OTHER_RULES, ...sastRules, ...iacRules].map((r) => [r.id, r]));
 
 export const ruleInfo = (id: string): RuleInfo | undefined => RULES.get(id);
 export const listRules = (): RuleInfo[] => [...RULES.values()].sort((a, b) => a.id.localeCompare(b.id));

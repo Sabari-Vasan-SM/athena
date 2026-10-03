@@ -11,7 +11,7 @@ Athena covers check categories similar to those of tools such as SonarQube and C
 | Secrets | `athena-secrets`: 19 patterns | Gitleaks, Trivy |
 | Vulnerable dependencies | Ecosystem audit tools: npm, pnpm, pip-audit, govulncheck, cargo audit, composer audit | OSV-Scanner, Trivy |
 | Code (SAST) | `athena-sast`: 0 rules for JavaScript, TypeScript, Python, Go, Java, PHP, Ruby | Semgrep (local config only) |
-| Infrastructure as code | See [Infrastructure as code](#infrastructure-as-code) | Trivy (misconfiguration) |
+| Infrastructure as code | `athena-iac`: 25 rules for Dockerfiles, Kubernetes, Terraform, GitHub Actions and Compose | Trivy (misconfiguration) |
 | Change review | `athena-review`: 14 checks on a diff | — |
 | Licences, SBOM, maintainability | Not yet (planned for 0.7.0) | — |
 
@@ -49,7 +49,35 @@ No rules yet.
 
 ## Infrastructure as code
 
-Not covered by a built-in engine in this version. Trivy reports misconfigurations when it is installed.
+Only literal configuration is evaluated. Values that come from Terraform variables, locals, modules or functions, `${…}` substitutions in Compose and Kubernetes files, and Helm/Go templates are **not evaluated** (counted in each scan's coverage, never guessed). Settings that are merely absent (for example no `allowPrivilegeEscalation`) are not flagged.
+
+| Rule | What it finds | Severity | Default confidence | CWE |
+| --- | --- | --- | --- | --- |
+| `iac/compose/docker-socket` | Docker socket mounted into a container | high | high | CWE-668 |
+| `iac/compose/privileged` | Privileged Compose service | high | high | CWE-250 |
+| `iac/docker/add-remote` | ADD downloads a remote file without a checksum | medium | high | CWE-494 |
+| `iac/docker/curl-pipe-shell` | Remote script piped into a shell | high | high | CWE-494 |
+| `iac/docker/latest-tag` | Base image not pinned to a version | low | high | CWE-1357 |
+| `iac/docker/root-user` | Container runs as root | medium | high | CWE-250 |
+| `iac/docker/secret-in-env` | Secret baked into the image | high | high | CWE-798 |
+| `iac/gha/pull-request-target-checkout` | pull_request_target checks out the pull request’s code | high | medium | CWE-829 |
+| `iac/gha/script-injection` | Untrusted input expanded into a script | high | high | CWE-78 |
+| `iac/gha/unpinned-action` | Action not pinned to a commit SHA | medium | high | CWE-829 |
+| `iac/gha/write-all-permissions` | Workflow grants write-all permissions | medium | high | CWE-272 |
+| `iac/k8s/allow-privilege-escalation` | Privilege escalation explicitly allowed | medium | high | CWE-250 |
+| `iac/k8s/host-namespaces` | Pod shares host namespaces | high | high | CWE-668 |
+| `iac/k8s/host-path` | hostPath volume | medium | high | CWE-668 |
+| `iac/k8s/latest-tag` | Container image not pinned to a version | low | high | CWE-1357 |
+| `iac/k8s/literal-secret-env` | Secret as a literal environment value | high | high | CWE-798 |
+| `iac/k8s/no-resource-limits` | Container without resource limits | low | medium | CWE-770 |
+| `iac/k8s/privileged` | Privileged container | high | high | CWE-250 |
+| `iac/k8s/run-as-root` | Pod or container configured to run as root | high | high | CWE-250 |
+| `iac/terraform/hardcoded-credentials` | Credentials hardcoded in a provider block | critical | high | CWE-798 |
+| `iac/terraform/iam-wildcard` | IAM policy allows every action on every resource | high | high | CWE-269 |
+| `iac/terraform/open-ingress` | Security group open to the internet | high | high | CWE-284 |
+| `iac/terraform/rds-unencrypted` | Database storage encryption disabled | medium | high | CWE-311 |
+| `iac/terraform/s3-public` | S3 bucket made public | high | high | CWE-284 |
+| `iac/terraform/storage-unencrypted` | Volume encryption disabled | medium | high | CWE-311 |
 
 ## Secrets
 
