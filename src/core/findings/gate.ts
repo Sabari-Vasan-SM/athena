@@ -118,6 +118,11 @@ export function evaluateGate(result: Pick<ScanResult, 'findings' | 'coverage'>, 
   for (const c of result.coverage) {
     if (!gated.has(c.category)) continue;
     if (c.status === 'ok') seenCategory.add(c.category);
+    if (c.optional) {
+      // An optional engine that broke is worth knowing, but the built-in engines' result stands.
+      if (c.status === 'failed' || c.status === 'timeout') warnings.push(`optional engine ${c.engine} (${c.category}) ${c.status === 'timeout' ? 'timed out' : 'failed'}${c.reason ? `: ${c.reason}` : ''}`);
+      continue;
+    }
     if (c.status === 'failed' || c.status === 'timeout') {
       seenCategory.add(c.category);
       counted.brokenEngines++;

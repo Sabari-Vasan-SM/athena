@@ -57,7 +57,7 @@ export function rateCategories(result: Pick<ScanResult, 'findings' | 'coverage'>
     }
     const grade: Grade = worstIdx >= 0 ? ORDER[worstIdx]! : 'A';
     // Findings prove problems even when coverage is partial; an A needs engines that all actually ran.
-    const broken = cov.some((c) => c.status === 'failed' || c.status === 'timeout');
+    const broken = cov.some((c) => !c.optional && (c.status === 'failed' || c.status === 'timeout'));
     const rating: Grade | null = active.length ? grade : ran.length && !broken ? 'A' : null;
     out.push({ category, rating, ...(worst ? { worst } : {}), active: active.length, basis: basisText(cov, ran, ctx) });
   }

@@ -1,5 +1,5 @@
 import type { Severity } from '../findings/finding.js';
-import { coverageGapText, coverageGaps, displayTitle, fileOf, plural, sortForDisplay, statusKind, statusOf, summarize, uncoveredCategories, type ReportInput } from './shared.js';
+import { coverageGapText, coverageGaps, optionalNotUsedText, displayTitle, fileOf, plural, sortForDisplay, statusKind, statusOf, summarize, uncoveredCategories, type ReportInput } from './shared.js';
 
 /**
  * GitHub Actions workflow commands (`::error file=…,line=…::message`), one per open
@@ -65,6 +65,8 @@ export function renderGithub(input: ReportInput): string {
   if (!r.coverage.length) out.push(command('warning', { title: 'Athena coverage gap' }, 'No engine reported coverage: nothing was checked.'));
   const uncovered = uncoveredCategories(r.coverage, input.expected);
   if (uncovered.length) out.push(command('notice', { title: 'Athena coverage' }, `Not covered by any engine: ${uncovered.join(', ')}.`));
+  const optional = optionalNotUsedText(r.coverage);
+  if (optional) out.push(command('notice', { title: 'Athena coverage' }, `Optional engines not used: ${optional}.`));
 
   return `${out.join('\n')}\n`;
 }

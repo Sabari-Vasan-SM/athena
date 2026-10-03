@@ -123,8 +123,21 @@ export function whereOf(f: Finding, root?: string): string {
 
 export const engineText = (f: Finding): string => `${f.engine.id}${f.alsoReportedBy.length ? ` (+${f.alsoReportedBy.join(', ')})` : ''}`;
 
-/** Coverage records that are gaps: anything that did not run cleanly. */
-export const coverageGaps = (coverage: Coverage[]): Coverage[] => coverage.filter((c) => c.status !== 'ok');
+/** Optional external engines that were not used (not installed, not configured, off in the policy). Not gaps. */
+const optionalNotUsed = (c: Coverage) => c.optional && (c.status === 'unavailable' || c.status === 'skipped');
+
+/** Coverage records that are gaps: anything that did not run cleanly (optional engines that weren't used excepted). */
+export const coverageGaps = (coverage: Coverage[]): Coverage[] => coverage.filter((c) => c.status !== 'ok' && !optionalNotUsed(c));
+
+/** Coverage records shown in coverage tables: everything except optional engines that weren't used. */
+export const coverageShown = (coverage: Coverage[]): Coverage[] => coverage.filter((c) => !optionalNotUsed(c));
+
+/** "semgrep (no local Semgrep config), trivy (not installed)" — or "" when every optional engine ran. */
+export function optionalNotUsedText(coverage: Coverage[]): string {
+  const byEngine = new Map<string, string>();
+  for (const c of coverage.filter(optionalNotUsed)) if (!byEngine.has(c.engine)) byEngine.set(c.engine, c.reason ?? c.status);
+  return [...byEngine].map(([e, why]) => `${e} (${why})`).join(', ');
+}
 
 /**
  * Categories Athena has engines for in this version. A category without any engine

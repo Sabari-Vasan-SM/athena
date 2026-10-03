@@ -215,6 +215,7 @@
         "unsupported": 0
       },
       "network": false,
+      "optional": false,
       "durationMs": 40
     },
     {
@@ -224,6 +225,7 @@
       "target": "package-lock.json",
       "languages": [],
       "network": true,
+      "optional": false,
       "durationMs": 900
     },
     {
@@ -234,6 +236,7 @@
       "target": "requirements.txt",
       "languages": [],
       "network": true,
+      "optional": false,
       "durationMs": 300
     },
     {
@@ -243,6 +246,7 @@
       "reason": "semgrep is not installed",
       "languages": [],
       "network": false,
+      "optional": false,
       "durationMs": 0
     },
     {
@@ -252,6 +256,7 @@
       "languages": [],
       "filesScanned": 8,
       "network": false,
+      "optional": false,
       "durationMs": 12
     }
   ],
