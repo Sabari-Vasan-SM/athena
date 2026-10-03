@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsUser: 0
+      containers:
+        - name: db
+          image: postgres:16.4
+          securityContext:
+            runAsUser: 999
+            runAsNonRoot: true

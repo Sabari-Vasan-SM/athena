@@ -1,0 +1,12 @@
+name: triage
+on: [issues]
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TITLE: ${{ github.event.issue.title }}
+        run: echo "Title - $TITLE"
+      - run: echo "Issue ${{ github.event.issue.number }} opened by ${{ github.actor }} on ${{ github.ref_name }}"
+      - if: ${{ github.event.issue.title != '' }}
+        run: echo ok

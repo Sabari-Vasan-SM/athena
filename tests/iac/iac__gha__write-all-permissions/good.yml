@@ -1,0 +1,10 @@
+name: release
+on: push
+permissions: read-all
+jobs:
+  release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo release

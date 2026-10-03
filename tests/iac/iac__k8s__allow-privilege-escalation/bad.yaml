@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug
+spec:
+  containers:
+    - name: debug
+      image: busybox:1.36
+      securityContext:
+        allowPrivilegeEscalation: true # ruleid: iac/k8s/allow-privilege-escalation
