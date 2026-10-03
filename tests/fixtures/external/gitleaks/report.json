@@ -1,0 +1,39 @@
+[
+  {
+    "RuleID": "generic-api-key",
+    "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+    "StartLine": 2,
+    "EndLine": 2,
+    "StartColumn": 14,
+    "EndColumn": 55,
+    "Line": "export const apiKey = \"fixtureSecretValue_9fK2LmQ8xR4w\";",
+    "Match": "apiKey = \"fixtureSecretValue_9fK2LmQ8xR4w\"",
+    "Secret": "fixtureSecretValue_9fK2LmQ8xR4w",
+    "File": "src/config.ts",
+    "SymlinkFile": "",
+    "Commit": "",
+    "Entropy": 4.3,
+    "Author": "",
+    "Email": "",
+    "Date": "",
+    "Message": "",
+    "Tags": [],
+    "Fingerprint": "src/config.ts:generic-api-key:2"
+  },
+  {
+    "RuleID": "Slack_Webhook URL",
+    "Description": "Slack webhook",
+    "StartLine": 1,
+    "EndLine": 1,
+    "StartColumn": 8,
+    "EndColumn": 40,
+    "Line": "hook = fixtureHookSecret_Q2w8Er5Ty1Ui",
+    "Match": "fixtureHookSecret_Q2w8Er5Ty1Ui",
+    "Secret": "fixtureHookSecret_Q2w8Er5Ty1Ui",
+    "File": "node_modules/pkg/index.js",
+    "Commit": "",
+    "Entropy": 4.1,
+    "Tags": [],
+    "Fingerprint": "node_modules/pkg/index.js:slack:1"
+  }
+]
