@@ -9,7 +9,7 @@ import { listRules, render, REPORT_FORMATS, ruleInfo, type ReportFormat } from '
 import { writeFileAtomic } from '../../core/util/fs.js';
 import { AthenaError, EXIT } from '../../services/errors.js';
 import { baselineFindings, evaluateFindings, pruneBaselineFile, triageFinding, untriageFinding } from '../../services/findings.js';
-import { findByPrefix, parseTargets, reportInput, runScan, scanAndEvaluate, type ScanMode } from '../../services/scan.js';
+import { findByPrefix, parseTargets, reportInput, runScan, scanAndEvaluate, scanTargets, type ScanMode } from '../../services/scan.js';
 import { requireProjectRoot, type GlobalOptions } from '../context.js';
 import * as ui from '../ui/term.js';
 
@@ -88,7 +88,7 @@ export async function scanCommand(opts: ScanOptions): Promise<number> {
     throw err;
   }
   const { result, evaluated } = scanned;
-  const report = render(format, reportInput(root, result, evaluated), { color: interactive ? undefined : false });
+  const report = render(format, reportInput(root, result, evaluated, scanTargets({ only, mode })), { color: interactive ? undefined : false });
 
   if (opts.output) {
     const out = path.resolve(opts.output);

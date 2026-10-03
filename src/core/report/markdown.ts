@@ -93,7 +93,7 @@ export function renderMarkdown(input: ReportInput): string {
 
   // Coverage gaps: always stated, including "none".
   const gaps = coverageGaps(r.coverage);
-  const uncovered = uncoveredCategories(r.coverage);
+  const uncovered = uncoveredCategories(r.coverage, input.expected);
   lines.push('#### Coverage', '');
   if (!r.coverage.length) lines.push('- **No engine reported coverage: nothing was checked.**');
   for (const g of gaps) lines.push(`- ${mdCode(g.engine)} (${mdText(g.category)}${g.target ? `, ${mdCode(g.target)}` : ''}): **${g.status}**${g.reason ? ` — ${mdText(g.reason)}` : ''}`);

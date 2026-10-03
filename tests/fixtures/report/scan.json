@@ -255,6 +255,10 @@
       "durationMs": 12
     }
   ],
+  "notCovered": [
+    "sast",
+    "iac"
+  ],
   "gate": {
     "passed": false,
     "reasons": [

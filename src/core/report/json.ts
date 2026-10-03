@@ -1,6 +1,6 @@
 import type { Category, Coverage, Finding, ScanResult } from '../findings/finding.js';
 import { FINGERPRINT_VERSION } from '../findings/fingerprint.js';
-import { sortForDisplay, statusOf, summarize, TOOL_NAME, type CategoryRating, type FindingStatus, type GateVerdict, type ReportInput, type Summary } from './shared.js';
+import { sortForDisplay, uncoveredCategories, statusOf, summarize, TOOL_NAME, type CategoryRating, type FindingStatus, type GateVerdict, type ReportInput, type Summary } from './shared.js';
 
 /**
  * `athena scan --format json`: the stable machine format.
@@ -28,6 +28,8 @@ export interface JsonReport {
   summary: Summary;
   findings: (Finding & { status: FindingStatus })[];
   coverage: Coverage[];
+  /** Expected categories no engine covered cleanly in this scan (added in 0.6.0). */
+  notCovered: Category[];
   gate?: GateVerdict;
   ratings?: Partial<Record<Category, CategoryRating>>;
 }
@@ -44,6 +46,7 @@ export function toJsonReport(input: ReportInput): JsonReport {
     summary: summarize(input),
     findings: sortForDisplay(r.findings).map((f) => ({ ...f, status: statusOf(input, f) })),
     coverage: r.coverage,
+    notCovered: uncoveredCategories(r.coverage, input.expected),
     ...(input.gate ? { gate: input.gate } : {}),
     ...(input.ratings ? { ratings: input.ratings } : {}),
   };

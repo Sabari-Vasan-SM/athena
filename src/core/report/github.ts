@@ -63,7 +63,7 @@ export function renderGithub(input: ReportInput): string {
     out.push(command(g.status === 'failed' || g.status === 'timeout' ? 'warning' : 'notice', { title: 'Athena coverage gap' }, coverageGapText(g)));
   }
   if (!r.coverage.length) out.push(command('warning', { title: 'Athena coverage gap' }, 'No engine reported coverage: nothing was checked.'));
-  const uncovered = uncoveredCategories(r.coverage);
+  const uncovered = uncoveredCategories(r.coverage, input.expected);
   if (uncovered.length) out.push(command('notice', { title: 'Athena coverage' }, `Not covered by any engine: ${uncovered.join(', ')}.`));
 
   return `${out.join('\n')}\n`;

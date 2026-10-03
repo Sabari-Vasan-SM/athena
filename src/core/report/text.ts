@@ -136,7 +136,7 @@ export function renderText(input: ReportInput, opts: TextOptions = {}): string {
   }
   const gaps = coverageGaps(r.coverage);
   if (gaps.length) out.push(c.yellow(cut(`  ${plural(gaps.length, 'engine')} did not run cleanly; the results above are incomplete.`, W)));
-  const uncovered = uncoveredCategories(r.coverage);
+  const uncovered = uncoveredCategories(r.coverage, input.expected);
   if (uncovered.length) out.push(c.dim(cut(`  Not covered by any engine: ${uncovered.join(', ')}`, W)));
 
   return `${out.join('\n')}\n`;

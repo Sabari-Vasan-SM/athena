@@ -1,5 +1,6 @@
 import type { Category } from '../findings/finding.js';
 import { SECRET_PATTERNS } from '../security/secrets.js';
+import { SAST_RULES } from '../sast/rules/index.js';
 
 /**
  * Metadata for Athena's own rules: what `athena explain <ruleId>` prints, and what
@@ -64,7 +65,17 @@ const OTHER_RULES: RuleInfo[] = [
   review('invalid-suppression', 'Inline suppression with no valid rule id', 'An `athena-ignore` comment does not name a valid rule id, so it was not applied.', 'Name exactly one rule: `athena-ignore secret/stripe-key -- <reason>`. Run `athena scan --list-rules` for ids.'),
 ];
 
-export const RULES: ReadonlyMap<string, RuleInfo> = new Map([...secretRules, ...OTHER_RULES].map((r) => [r.id, r]));
+const sastRules: RuleInfo[] = SAST_RULES.map((r) => ({
+  id: r.id,
+  category: 'sast',
+  title: r.title,
+  description: r.description,
+  help: r.help,
+  cwe: r.cwe,
+  ...(r.helpUrl ? { helpUrl: r.helpUrl } : {}),
+}));
+
+export const RULES: ReadonlyMap<string, RuleInfo> = new Map([...secretRules, ...OTHER_RULES, ...sastRules].map((r) => [r.id, r]));
 
 export const ruleInfo = (id: string): RuleInfo | undefined => RULES.get(id);
 export const listRules = (): RuleInfo[] => [...RULES.values()].sort((a, b) => a.id.localeCompare(b.id));

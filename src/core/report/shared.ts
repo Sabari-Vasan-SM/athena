@@ -29,6 +29,8 @@ export interface ReportInput {
   notes?: Record<string, string>;
   gate?: GateVerdict;
   ratings?: Partial<Record<Category, CategoryRating>>;
+  /** Categories this scan was meant to cover (requested scanners and gated categories); gaps are reported against these. */
+  expected?: Category[];
   /** Project root, used to make absolute locations relative. */
   root?: string;
   toolVersion: string;
@@ -124,8 +126,19 @@ export const engineText = (f: Finding): string => `${f.engine.id}${f.alsoReporte
 /** Coverage records that are gaps: anything that did not run cleanly. */
 export const coverageGaps = (coverage: Coverage[]): Coverage[] => coverage.filter((c) => c.status !== 'ok');
 
-/** Categories no engine covered successfully in this scan. */
-export const uncoveredCategories = (coverage: Coverage[]): Category[] => CATEGORIES.filter((cat) => !coverage.some((c) => c.category === cat && c.status === 'ok'));
+/**
+ * Categories Athena has engines for in this version. A category without any engine
+ * (e.g. licences before they ship) is not a gap in one scan; it is listed in the
+ * published coverage matrix instead.
+ */
+export const SCANNABLE_CATEGORIES: readonly Category[] = ['secret', 'dependency', 'sast', 'iac', 'review'];
+
+/**
+ * Categories this scan was expected to cover (`input.expected`, default: every scannable
+ * category) that no engine covered successfully.
+ */
+export const uncoveredCategories = (coverage: Coverage[], expected: readonly Category[] = SCANNABLE_CATEGORIES): Category[] =>
+  CATEGORIES.filter((cat) => expected.includes(cat) && !coverage.some((c) => c.category === cat && c.status === 'ok'));
 
 export function filesSkippedTotal(c: Coverage): number {
   const s = c.filesSkipped;
