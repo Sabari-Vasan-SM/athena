@@ -10,7 +10,7 @@ Athena covers check categories similar to those of tools such as SonarQube and C
 | --- | --- | --- |
 | Secrets | `athena-secrets`: 19 patterns | Gitleaks, Trivy |
 | Vulnerable dependencies | Ecosystem audit tools: npm, pnpm, pip-audit, govulncheck, cargo audit, composer audit | OSV-Scanner, Trivy |
-| Code (SAST) | `athena-sast`: 22 rules for JavaScript, TypeScript, Python, Go, Java, PHP, Ruby | Semgrep (local config only) |
+| Code (SAST) | `athena-sast`: 54 rules for JavaScript, TypeScript, Python, Go, Java, PHP, Ruby | Semgrep (local config only) |
 | Infrastructure as code | `athena-iac`: 25 rules for Dockerfiles, Kubernetes, Terraform, GitHub Actions and Compose | Trivy (misconfiguration) |
 | Change review | `athena-review`: 14 checks on a diff | — |
 | Licences, SBOM, maintainability | Not yet (planned for 0.7.0) | — |
@@ -50,25 +50,62 @@ Confidence: **high** when the dangerous input is used directly in the sink; **me
 | `sast/js/xss-response` | Reflected cross-site scripting | high | high | CWE-79 |
 | `sast/js/xxe` | XML external entity (XXE) processing | high | high | CWE-611 |
 
-### Python (0)
+### Python (11)
 
-No rules yet.
+| Rule | What it finds | Severity | Default confidence | CWE |
+| --- | --- | --- | --- | --- |
+| `sast/py/django-debug` | Django DEBUG enabled in settings | medium | high | CWE-489, CWE-215 |
+| `sast/py/eval-exec` | eval/exec of a dynamic string | high | medium | CWE-95 |
+| `sast/py/flask-debug` | Flask app run with debug=True | high | high | CWE-489, CWE-94 |
+| `sast/py/insecure-tempfile` | Insecure temporary file (tempfile.mktemp) | medium | high | CWE-377 |
+| `sast/py/jinja-autoescape-off` | Jinja2 autoescaping disabled | medium | high | CWE-79, CWE-116 |
+| `sast/py/pickle-load` | Deserialization with pickle | high | medium | CWE-502 |
+| `sast/py/requests-verify-false` | TLS certificate verification disabled | medium | high | CWE-295 |
+| `sast/py/sql-format` | SQL query built with string formatting | high | high | CWE-89 |
+| `sast/py/subprocess-shell` | Shell command built from dynamic input | high | high | CWE-78 |
+| `sast/py/weak-hash` | Weak hash algorithm (MD5/SHA-1) | medium | medium | CWE-327, CWE-328 |
+| `sast/py/yaml-unsafe-load` | Unsafe YAML load | high | high | CWE-502 |
 
-### Go (0)
+### Go (5)
 
-No rules yet.
+| Rule | What it finds | Severity | Default confidence | CWE |
+| --- | --- | --- | --- | --- |
+| `sast/go/command-shell` | Shell command built from dynamic input | high | high | CWE-78 |
+| `sast/go/math-rand-security` | math/rand used to generate secrets | medium | medium | CWE-338 |
+| `sast/go/sql-sprintf` | SQL query built with fmt.Sprintf or concatenation | high | high | CWE-89 |
+| `sast/go/tls-insecure-skip-verify` | TLS certificate verification disabled | high | high | CWE-295 |
+| `sast/go/weak-crypto` | Weak cryptographic algorithm (MD5/SHA-1/DES/RC4) | medium | medium | CWE-327, CWE-328 |
 
-### Java (0)
+### Java (6)
 
-No rules yet.
+| Rule | What it finds | Severity | Default confidence | CWE |
+| --- | --- | --- | --- | --- |
+| `sast/java/object-input-stream` | Java deserialization of untrusted data | high | medium | CWE-502 |
+| `sast/java/runtime-exec` | OS command built from dynamic input | high | high | CWE-78 |
+| `sast/java/sql-concat` | SQL query built with string concatenation | high | high | CWE-89 |
+| `sast/java/trust-all-certs` | TLS certificate or hostname verification disabled | high | high | CWE-295 |
+| `sast/java/weak-hash-cipher` | Weak hash or cipher (MD5/SHA-1/DES/RC4/ECB) | medium | high | CWE-327, CWE-328 |
+| `sast/java/xxe` | XML parser without XXE protection | high | medium | CWE-611 |
 
-### PHP (0)
+### PHP (5)
 
-No rules yet.
+| Rule | What it finds | Severity | Default confidence | CWE |
+| --- | --- | --- | --- | --- |
+| `sast/php/command-exec-superglobal` | OS command built from request input | critical | high | CWE-78 |
+| `sast/php/eval-assert` | eval/assert/create_function on dynamic code | high | medium | CWE-95 |
+| `sast/php/include-variable` | File inclusion with a dynamic path | high | high | CWE-98, CWE-22 |
+| `sast/php/sql-superglobal` | SQL query built from variables | high | high | CWE-89 |
+| `sast/php/unserialize` | unserialize() on dynamic data | high | medium | CWE-502 |
 
-### Ruby (0)
+### Ruby (5)
 
-No rules yet.
+| Rule | What it finds | Severity | Default confidence | CWE |
+| --- | --- | --- | --- | --- |
+| `sast/rb/command-interpolation` | Shell command built with string interpolation | high | high | CWE-78 |
+| `sast/rb/eval-send` | Dynamic code evaluation or method dispatch | high | high | CWE-95, CWE-470 |
+| `sast/rb/html-safe` | Unescaped HTML (html_safe / raw) | medium | medium | CWE-79 |
+| `sast/rb/sql-interpolation` | SQL fragment built with string interpolation | high | high | CWE-89 |
+| `sast/rb/unsafe-load` | Unsafe deserialization (YAML.load / Marshal.load) | high | medium | CWE-502 |
 
 ## Infrastructure as code
 
