@@ -10,7 +10,7 @@ Athena covers check categories similar to those of tools such as SonarQube and C
 | --- | --- | --- |
 | Secrets | `athena-secrets`: 19 patterns | Gitleaks, Trivy |
 | Vulnerable dependencies | Ecosystem audit tools: npm, pnpm, pip-audit, govulncheck, cargo audit, composer audit | OSV-Scanner, Trivy |
-| Code (SAST) | `athena-sast`: 0 rules for JavaScript, TypeScript, Python, Go, Java, PHP, Ruby | Semgrep (local config only) |
+| Code (SAST) | `athena-sast`: 22 rules for JavaScript, TypeScript, Python, Go, Java, PHP, Ruby | Semgrep (local config only) |
 | Infrastructure as code | `athena-iac`: 25 rules for Dockerfiles, Kubernetes, Terraform, GitHub Actions and Compose | Trivy (misconfiguration) |
 | Change review | `athena-review`: 14 checks on a diff | — |
 | Licences, SBOM, maintainability | Not yet (planned for 0.7.0) | — |
@@ -23,9 +23,32 @@ Confidence: **high** when the dangerous input is used directly in the sink; **me
 
 **Not covered:** data flow across functions or files, framework-specific sanitizers, and languages not listed below. These checks complement a full SAST product; they do not replace one.
 
-### JavaScript and TypeScript (0)
+### JavaScript and TypeScript (22)
 
-No rules yet.
+| Rule | What it finds | Severity | Default confidence | CWE |
+| --- | --- | --- | --- | --- |
+| `sast/js/command-injection` | OS command injection | critical | high | CWE-78 |
+| `sast/js/cors-credentials-wildcard` | CORS allows any origin with credentials | medium | high | CWE-942, CWE-346 |
+| `sast/js/eval` | Dynamic code evaluation | high | high | CWE-95 |
+| `sast/js/hardcoded-jwt-secret` | Hardcoded JWT secret | high | high | CWE-798, CWE-321 |
+| `sast/js/insecure-cookie` | Cookie without Secure or HttpOnly | medium | high | CWE-614, CWE-1004 |
+| `sast/js/insecure-random` | Insecure randomness for a secret value | medium | medium | CWE-338 |
+| `sast/js/jwt-none-or-unverified` | JWT accepted without a valid signature | high | high | CWE-347 |
+| `sast/js/nosql-injection` | NoSQL injection | high | high | CWE-943 |
+| `sast/js/open-redirect` | Open redirect | medium | high | CWE-601 |
+| `sast/js/path-traversal` | Path traversal | high | high | CWE-22 |
+| `sast/js/prototype-pollution` | Prototype pollution | high | high | CWE-1321 |
+| `sast/js/regex-injection` | Regular expression injection | medium | high | CWE-1333, CWE-400 |
+| `sast/js/sql-injection` | SQL injection | high | high | CWE-89 |
+| `sast/js/ssrf` | Server-side request forgery | high | high | CWE-918 |
+| `sast/js/tls-reject-unauthorized` | TLS certificate validation disabled | high | high | CWE-295 |
+| `sast/js/unsafe-deserialize` | Unsafe deserialization | high | high | CWE-502, CWE-94 |
+| `sast/js/weak-cipher` | Weak or broken cipher | high | high | CWE-327 |
+| `sast/js/weak-hash` | Weak hash algorithm | medium | medium | CWE-328, CWE-327 |
+| `sast/js/xss-dangerously-set-inner-html` | Unsanitized HTML in dangerouslySetInnerHTML | medium | medium | CWE-79 |
+| `sast/js/xss-dom` | DOM-based cross-site scripting | medium | medium | CWE-79 |
+| `sast/js/xss-response` | Reflected cross-site scripting | high | high | CWE-79 |
+| `sast/js/xxe` | XML external entity (XXE) processing | high | high | CWE-611 |
 
 ### Python (0)
 
