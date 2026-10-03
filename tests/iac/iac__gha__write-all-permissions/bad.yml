@@ -1,0 +1,9 @@
+name: release
+on: push
+permissions: write-all # ruleid: iac/gha/write-all-permissions
+jobs:
+  release:
+    permissions: write-all # ruleid: iac/gha/write-all-permissions
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo release

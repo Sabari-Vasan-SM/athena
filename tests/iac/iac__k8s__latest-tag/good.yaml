@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      containers:
+        - name: a
+          image: nginx:1.27
+        - name: b
+          image: nginx@sha256:beefdbd8a1da6d2915566fde36db9db0b524eb737fc57cd1367effd16dc0d06d
+        - name: c
+          image: registry.example.com:5000/team/app:1.0.0
+        - name: d
+          image: example/app:${TAG}

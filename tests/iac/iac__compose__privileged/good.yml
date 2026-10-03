@@ -1,0 +1,8 @@
+services:
+  agent:
+    image: example/agent:1.0
+    privileged: false
+    cap_add:
+      - NET_ADMIN
+  web:
+    image: nginx:1.27

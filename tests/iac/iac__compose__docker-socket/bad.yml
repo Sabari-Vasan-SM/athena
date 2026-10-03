@@ -1,0 +1,11 @@
+services:
+  proxy:
+    image: traefik:v3.1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro # ruleid: iac/compose/docker-socket
+  watcher:
+    image: example/watch:1.0
+    volumes:
+      - type: bind # ruleid: iac/compose/docker-socket
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock

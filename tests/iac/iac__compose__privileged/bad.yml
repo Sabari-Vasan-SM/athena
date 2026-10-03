@@ -1,0 +1,6 @@
+services:
+  agent:
+    image: example/agent:1.0
+    privileged: true # ruleid: iac/compose/privileged
+  web:
+    image: nginx:1.27

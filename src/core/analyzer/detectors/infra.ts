@@ -54,7 +54,7 @@ function trimCmd(s: string): string {
   return redact(one.length > 160 ? `${one.slice(0, 157)}...` : one);
 }
 
-const COMPOSE_RE = /(^|\/)(docker-)?compose(\.[\w-]+)?\.ya?ml$/;
+export const COMPOSE_RE = /(^|\/)(docker-)?compose(\.[\w-]+)?\.ya?ml$/;
 
 type ServiceFact = Omit<ContainerService, 'file'>;
 /** Compose services, or `{ invalid: true }` when the YAML does not parse. */
@@ -113,7 +113,7 @@ function ciYaml(text: string): { invalid: true } | { y: Obj | null } {
   }
 }
 
-const GHA_RE = /^\.github\/workflows\/[^/]+\.ya?ml$/;
+export const GHA_RE = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const githubActionsFact: FactDef<CiFact> = {
   id: 'ci-github-actions',
   applies: (f) => GHA_RE.test(f.path),
@@ -205,7 +205,7 @@ async function ciJobs(ctx: AnalysisContext): Promise<CiJob[]> {
   return jobs;
 }
 
-const DOCKERFILE_RE = /(^|\/)(Dockerfile|Containerfile)(\.[\w.-]+)?$|\.dockerfile$/i;
+export const DOCKERFILE_RE = /(^|\/)(Dockerfile|Containerfile)(\.[\w.-]+)?$|\.dockerfile$/i;
 const dockerfileFact: FactDef<{ baseImages: string[]; exposedPorts: string[] } | false> = {
   id: 'dockerfile',
   applies: (f) => DOCKERFILE_RE.test(f.path),
@@ -231,7 +231,7 @@ const terraformFact: FactDef<string[]> = {
   },
 };
 
-const K8S_SKIP = /(^|\/)(\.github|\.gitlab|\.circleci)\//;
+export const K8S_SKIP = /(^|\/)(\.github|\.gitlab|\.circleci)\//;
 const k8sFact: FactDef<string[]> = {
   id: 'k8s-kinds',
   applies: (f) => /\.ya?ml$/.test(f.path) && !f.large && !K8S_SKIP.test(f.path) && !/compose/.test(f.path),

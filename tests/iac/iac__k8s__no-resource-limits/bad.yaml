@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      containers:
+        - name: api # ruleid: iac/k8s/no-resource-limits
+          image: example/api:3.2.1
+          resources:
+            requests:
+              cpu: 100m
+        - image: example/worker:3.2.1 # ruleid: iac/k8s/no-resource-limits
+          name: worker

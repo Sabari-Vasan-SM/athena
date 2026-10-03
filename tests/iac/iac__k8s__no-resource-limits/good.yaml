@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: migrate
+          image: example/api:3.2.1
+      containers:
+        - name: api
+          image: example/api:3.2.1
+          resources:
+            limits:
+              memory: 256Mi
