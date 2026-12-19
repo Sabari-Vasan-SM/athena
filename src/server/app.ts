@@ -16,6 +16,7 @@ import { registerMemoryRoutes } from './routes/memory.js';
 import { registerReviewRoutes } from './routes/review.js';
 import { registerRulesRoutes } from './routes/rules.js';
 import { registerSecurityRoutes } from './routes/security.js';
+import { registerFindingsRoutes } from './routes/findings.js';
 import { registerSessionRoutes } from './routes/session.js';
 import { registerStaticRoutes } from './routes/static.js';
 import { registerSyncRoutes } from './routes/sync.js';
@@ -127,6 +128,7 @@ export async function createServer(opts: ServerOptions): Promise<AthenaServer> {
   registerAnalysisRoutes(ctx);
   registerSyncRoutes(ctx);
   registerSecurityRoutes(ctx);
+  registerFindingsRoutes(ctx);
   registerReviewRoutes(ctx);
   registerContextRoutes(ctx);
   registerGraphRoutes(ctx);

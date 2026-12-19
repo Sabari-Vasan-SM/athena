@@ -630,3 +630,18 @@ button { font: inherit; color: inherit; }
 @media (max-width: 860px) {
   .memory__id { margin-left: 0; }
 }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-elevated, #111);
+  color: var(--text, #fff);
+  border-radius: 4px;
+}
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}

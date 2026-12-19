@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `athena open` (Web UI 2.0): lazy-loaded page chunks (`React.lazy`), skip-to-content accessibility link, scroll-to-top on navigation, plus new **Findings & Gate** (`/findings`), **Doctor** (`/doctor`), and **AI Settings** (`/ai`) pages backed by `/api/findings`, `/api/findings/:prefix/triage`, `/api/scan`, `/api/coverage`, `/api/policy`, `/api/ai`, `/api/ai/consent` and `/api/doctor`.
+- 1.0 hardening: generated JSON Schemas in `schemas/` (`finding`, `scan-result`, `policy`, `baseline`, `triage`), `docs/MIGRATION.md` (0.2 → 1.0), and the 1.0 threat model in `SECURITY.md`.
 - `athena review` / `athena scan`: PR review 2.0 checks (`review/only-skip` for `.only`/`.skip` in tests, `review/lockfile-drift` for manifests changed without lockfiles, `review/large-pr`, and `review/memory-changed` for `.athena/memory/*.md` edits).
 - `athena scan --ai-explain`: optional, consent-gated `INFERRED` explanations for medium+ non-secret findings, cached in `.athena/cache/ai/` with secret redaction and untrusted-data fencing.
 - GitHub Action (`action.yml`, `action/report.mjs`): added `scan`, `fail-on`, `min-confidence`, `policy-from`, `sarif-file`, `inline-comments`, `max-inline-comments`, `ai-explain` and `ai-provider` inputs, with deduplicated inline PR review comments and fork/`pull_request_target` guards for AI.

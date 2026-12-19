@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "default": 1,
+      "type": "number",
+      "const": 1
+    },
+    "gate": {
+      "type": "object",
+      "properties": {
+        "failOn": {
+          "default": "high",
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ]
+        },
+        "minConfidence": {
+          "default": "medium",
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "unrated": {
+          "default": "fail",
+          "type": "string",
+          "enum": [
+            "fail",
+            "warn"
+          ]
+        },
+        "scope": {
+          "default": "new",
+          "type": "string",
+          "enum": [
+            "new",
+            "all"
+          ]
+        },
+        "categories": {
+          "default": [
+            "secret",
+            "dependency",
+            "sast",
+            "iac",
+            "review"
+          ],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "secret",
+              "dependency",
+              "sast",
+              "iac",
+              "license",
+              "quality",
+              "review",
+              "memory"
+            ]
+          }
+        }
+      },
+      "required": [
+        "failOn",
+        "minConfidence",
+        "unrated",
+        "scope",
+        "categories"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._/-]{1,120}(\\/\\*)?$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "off"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "info",
+                  "unrated"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "exclude": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "tests": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "required": [
+        "exclude",
+        "tests"
+      ],
+      "additionalProperties": false
+    },
+    "licenses": {
+      "type": "object",
+      "properties": {
+        "deny": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "warn": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "deny",
+        "warn"
+      ],
+      "additionalProperties": false
+    },
+    "external": {
+      "type": "object",
+      "properties": {
+        "semgrep": {
+          "default": "auto",
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ]
+        },
+        "gitleaks": {
+          "default": "auto",
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ]
+        },
+        "trivy": {
+          "default": "auto",
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ]
+        },
+        "osv-scanner": {
+          "default": "auto",
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ]
+        },
+        "network": {
+          "default": "allow",
+          "type": "string",
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        }
+      },
+      "required": [
+        "semgrep",
+        "gitleaks",
+        "trivy",
+        "osv-scanner",
+        "network"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "gate",
+    "rules",
+    "paths",
+    "licenses",
+    "external"
+  ],
+  "additionalProperties": false
+}

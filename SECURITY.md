@@ -30,3 +30,10 @@ Athena's security documentation raises awareness, and `athena security` reports 
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through the repository's security advisory feature rather than in a public issue.
+
+## Threat Model (1.0)
+
+- **Committed config is untrusted:** `.athena/config.json` is committed in the repository and cannot set `ai.baseUrl` or `ai.consent` (those are read only from environment variables, `.athena/local.json`, or user config).
+- **MCP and memory output are untrusted data:** MCP tool responses and recalled memories are redacted and wrapped in `trust="untrusted-data"` delimiters; prompt-injection-flagged memories are excluded from recall.
+- **External engines and network behavior:** Built-in scanners (`athena-secrets`, `athena-sast`, `athena-iac`, `athena-licenses`, `athena-quality`, `athena-review`) make zero network calls. Semgrep runs with local configs only unless explicitly configured; Trivy respects `--offline` and `external.network: "deny"`; dependency audit tools require network access unless `--offline` is passed.
+- **Secret values are never persisted:** Findings store value-free fingerprints and masked lines only.
