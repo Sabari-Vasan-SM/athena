@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `athena sbom`: deterministic CycloneDX 1.6 and SPDX 2.3 SBOM generation from lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements*.txt`, `go.sum`, `Cargo.lock`, `composer.lock`, `Gemfile.lock`) with `purl`, scope, hashes and local licenses.
+- `athena scan`: local-only dependency license checking (`athena-licenses`) against `licenses.deny` and `licenses.warn` in `.athena/policy.json` (lockfiles, `node_modules`, `site-packages`, Cargo registry cache; unknown stays `UNKNOWN`, no network lookups).
+- `athena scan`: JS/TS maintainability checks (`athena-quality`) for cyclomatic complexity, cognitive complexity, function length, file length and token-window duplicate blocks (off in the default gate).
 - `athena scan`: built-in static analysis (`athena-sast`) with 54 rules and a per-file cache — an AST engine with scope resolution and local data flow for JavaScript and TypeScript (22 rules), plus linear lexer-masked pattern rules for Python (11), Go (5), Java (6), PHP (5) and Ruby (5). Test files are skipped by default with a coverage note; pass `--include-tests` to analyze them.
 - `athena scan`: built-in infrastructure-as-code checks (`athena-iac`) with 25 rules covering Dockerfiles, Kubernetes, Terraform, GitHub Actions and Docker Compose. Only literal configuration is evaluated; variables, modules, expressions and templates are counted in coverage rather than guessed.
 - `athena scan`: optional external engine adapters for Semgrep (local config only), Gitleaks (`--redact`), Trivy (filesystem scan) and OSV-Scanner, with cross-engine deduplication. Missing or unconfigured optional engines are reported as optional and not as coverage gaps.

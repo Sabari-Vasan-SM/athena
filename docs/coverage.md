@@ -13,7 +13,9 @@ Athena covers check categories similar to those of tools such as SonarQube and C
 | Code (SAST) | `athena-sast`: 54 rules for JavaScript, TypeScript, Python, Go, Java, PHP, Ruby | Semgrep (local config only) |
 | Infrastructure as code | `athena-iac`: 25 rules for Dockerfiles, Kubernetes, Terraform, GitHub Actions and Compose | Trivy (misconfiguration) |
 | Change review | `athena-review`: 14 checks on a diff | — |
-| Licences, SBOM, maintainability | Not yet (planned for 0.7.0) | — |
+| Licences | `athena-licenses`: local-only check against `licenses.deny` / `licenses.warn` | — |
+| SBOM | `athena sbom`: deterministic CycloneDX 1.6 and SPDX 2.3 from lockfiles | — |
+| Maintainability | `athena-quality`: JS/TS complexity, length and duplicate-block checks (off in default gate) | — |
 
 ## Static analysis (SAST)
 
