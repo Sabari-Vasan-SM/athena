@@ -25,6 +25,7 @@
     "tests"
   ],
   "exclude": [
-    "tests/web"
+    "tests/web",
+    "tests/sast"
   ]
 }

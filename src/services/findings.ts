@@ -2,7 +2,7 @@ import { GitCommandError } from '../core/git/git.js';
 import { applyRuleOverrides, loadPolicy, PolicyError, type Policy } from '../core/policy/policy.js';
 import { checkPolicyFrom, type PolicyFromResult } from '../core/policy/tamper.js';
 import { emptyBaseline, loadBaseline, pruneBaseline, saveBaseline, updateBaseline, type Baseline, type BaselineEntry } from '../core/findings/baseline.js';
-import { dedupeFindings, type Finding, type ScanResult } from '../core/findings/finding.js';
+import { dedupeFindings, type Category, type Finding, type ScanResult } from '../core/findings/finding.js';
 import { evaluateGate, type GateResult } from '../core/findings/gate.js';
 import { rateCategories, type CategoryRating } from '../core/findings/rating.js';
 import { deriveStatuses, type StatusInfo } from '../core/findings/status.js';
@@ -35,6 +35,8 @@ export interface EvaluateOptions {
   noBaseline?: boolean;
   /** Command-line overrides of the policy's gate thresholds. */
   gate?: Partial<Pick<Policy['gate'], 'failOn' | 'minConfidence' | 'unrated'>>;
+  /** Categories that don't apply to this scan, left out of the gate. Default: `review` on a full-project scan. */
+  notApplicable?: Category[];
 }
 
 export type PolicySource = { kind: 'working-tree' } | { kind: 'ref'; ref: string; commit: string; mergeBase: string };
@@ -70,6 +72,9 @@ export async function evaluateFindings(root: string, result: ScanResult, opts: E
     }
     opts.signal?.throwIfAborted();
     if (opts.noBaseline) baseline = null;
+    // Review checks need a change: on a full-project scan they don't apply, so the gate doesn't expect them.
+    const notApplicable = opts.notApplicable ?? (result.scope.mode === 'all' ? ['review'] : []);
+    if (notApplicable.length) policy = { ...policy, gate: { ...policy.gate, categories: policy.gate.categories.filter((c) => !notApplicable.includes(c)) } };
     if (opts.gate) policy = { ...policy, gate: { ...policy.gate, ...Object.fromEntries(Object.entries(opts.gate).filter(([, v]) => v !== undefined)) } };
 
     const scanned = applyRuleOverrides(policy, result.findings);

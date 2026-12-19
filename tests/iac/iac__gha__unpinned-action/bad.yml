@@ -1,0 +1,10 @@
+name: ci
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4 # ruleid: iac/gha/unpinned-action
+      - uses: someorg/deploy-action@main # ruleid: iac/gha/unpinned-action
+  reuse:
+    uses: someorg/workflows/.github/workflows/ci.yml@v1 # ruleid: iac/gha/unpinned-action

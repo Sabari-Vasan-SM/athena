@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `athena scan`: built-in static analysis (`athena-sast`) with 54 rules and a per-file cache — an AST engine with scope resolution and local data flow for JavaScript and TypeScript (22 rules), plus linear lexer-masked pattern rules for Python (11), Go (5), Java (6), PHP (5) and Ruby (5). Test files are skipped by default with a coverage note; pass `--include-tests` to analyze them.
+- `athena scan`: built-in infrastructure-as-code checks (`athena-iac`) with 25 rules covering Dockerfiles, Kubernetes, Terraform, GitHub Actions and Docker Compose. Only literal configuration is evaluated; variables, modules, expressions and templates are counted in coverage rather than guessed.
+- `athena scan`: optional external engine adapters for Semgrep (local config only), Gitleaks (`--redact`), Trivy (filesystem scan) and OSV-Scanner, with cross-engine deduplication. Missing or unconfigured optional engines are reported as optional and not as coverage gaps.
+- Generated coverage matrix in `docs/coverage.md` (`npm run docs:coverage`, verified by test).
 - `athena open`: a memory edit made in the web UI could, on a slow machine, also be reported as an external change ("changed on disk"). The memory watcher now waits for the UI's own write to be recorded.
 
 ## 0.5.0 — 2026-10-03

@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  template:
+    spec:
+      containers:
+        - name: migrate
+          image: example/migrate:1.0
+          env:
+            - name: DB_PASSWORD
+              value: "fixturesecret-k8s-1" # ruleid: iac/k8s/literal-secret-env
+            - name: apiKey
+              value: fixturesecret-k8s-2 # ruleid: iac/k8s/literal-secret-env

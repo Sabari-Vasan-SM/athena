@@ -1,0 +1,46 @@
+{
+  "version": "1.95.0",
+  "results": [
+    {
+      "check_id": "rules.JavaScript.Express.SQL_Injection",
+      "path": "src/db.ts",
+      "start": { "line": 3, "col": 15, "offset": 60 },
+      "end": { "line": 3, "col": 58, "offset": 103 },
+      "extra": {
+        "message": "User input flows into a SQL query built with string concatenation.",
+        "metadata": {
+          "cwe": ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"],
+          "owasp": ["A03:2021 - Injection", "A01:2017 - Injection"],
+          "confidence": "HIGH",
+          "references": ["https://owasp.org/Top10/A03_2021-Injection/"]
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "metavars": {}
+      }
+    },
+    {
+      "check_id": "rules.hardcoded-token",
+      "path": "src/config.ts",
+      "start": { "line": 2, "col": 14, "offset": 24 },
+      "end": { "line": 2, "col": 55, "offset": 65 },
+      "extra": {
+        "message": "Hardcoded token $VALUE assigned to apiKey: fixtureSecretValue_9fK2LmQ8xR4w",
+        "metadata": { "cwe": "CWE-798: Use of Hard-coded Credentials", "confidence": "MEDIUM" },
+        "severity": "WARNING",
+        "lines": "export const apiKey = \"fixtureSecretValue_9fK2LmQ8xR4w\";",
+        "metavars": { "$VALUE": { "start": { "line": 2, "col": 23, "offset": 33 }, "end": { "line": 2, "col": 55, "offset": 65 }, "abstract_content": "\"fixtureSecretValue_9fK2LmQ8xR4w\"" } }
+      }
+    },
+    {
+      "check_id": "rules.debug-log",
+      "path": "src/missing.ts",
+      "start": { "line": 1, "col": 1, "offset": 0 },
+      "end": { "line": 1, "col": 20, "offset": 19 },
+      "extra": { "message": "Debug logging left in.", "metadata": {}, "severity": "INFO", "lines": "console.log(debug)" }
+    }
+  ],
+  "errors": [],
+  "paths": { "scanned": ["src/db.ts", "src/config.ts"] }
+}

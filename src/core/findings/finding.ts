@@ -94,6 +94,11 @@ export const Coverage = z.object({
     .optional(),
   /** Whether the engine contacted the network (e.g. an audit tool querying an advisory database). */
   network: z.boolean().default(false),
+  /**
+   * An optional external engine (Semgrep, Gitleaks, Trivy, OSV-Scanner) that runs only when installed.
+   * Not installed or not configured is not a gap in the scan; failing is reported but doesn't fail the gate.
+   */
+  optional: z.boolean().default(false),
   durationMs: z.number().nonnegative(),
 });
 export type Coverage = z.infer<typeof Coverage>;

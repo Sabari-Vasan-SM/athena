@@ -9,7 +9,7 @@ import { listRules, render, REPORT_FORMATS, ruleInfo, type ReportFormat } from '
 import { writeFileAtomic } from '../../core/util/fs.js';
 import { AthenaError, EXIT } from '../../services/errors.js';
 import { baselineFindings, evaluateFindings, pruneBaselineFile, triageFinding, untriageFinding } from '../../services/findings.js';
-import { findByPrefix, parseTargets, reportInput, runScan, scanAndEvaluate, type ScanMode } from '../../services/scan.js';
+import { findByPrefix, parseTargets, reportInput, runScan, scanAndEvaluate, scanTargets, type ScanMode } from '../../services/scan.js';
 import { requireProjectRoot, type GlobalOptions } from '../context.js';
 import * as ui from '../ui/term.js';
 
@@ -26,6 +26,7 @@ export interface ScanOptions extends GlobalOptions {
   noBaseline?: boolean;
   policyFrom?: string;
   offline?: boolean;
+  includeTests?: boolean;
   listRules?: boolean;
   noFail?: boolean;
   signal?: AbortSignal;
@@ -49,7 +50,7 @@ function printRules(): void {
   if (ui.isJson()) return ui.json(rules);
   ui.heading(`Athena rules (${rules.length})`);
   for (const r of rules) ui.line(`  ${r.id.padEnd(44)} ${ui.dim(`${r.category}${r.potential ? ', potential' : ''}`)}  ${r.title}`);
-  ui.line(ui.dim('\nRun `athena explain <ruleId>` for details. External engines (later releases) bring their own rules.'));
+  ui.line(ui.dim('\nRun `athena explain <ruleId>` for details. Optional external engines (Semgrep, Gitleaks, Trivy, OSV-Scanner) bring their own rules.'));
 }
 
 export async function scanCommand(opts: ScanOptions): Promise<number> {
@@ -75,6 +76,7 @@ export async function scanCommand(opts: ScanOptions): Promise<number> {
       base: opts.base,
       only,
       offline: opts.offline,
+      includeTests: opts.includeTests,
       signal: opts.signal,
       onTool: (tool) => sp?.update(`Running ${tool}...`),
       save: true,
@@ -88,7 +90,7 @@ export async function scanCommand(opts: ScanOptions): Promise<number> {
     throw err;
   }
   const { result, evaluated } = scanned;
-  const report = render(format, reportInput(root, result, evaluated), { color: interactive ? undefined : false });
+  const report = render(format, reportInput(root, result, evaluated, scanTargets({ only, mode })), { color: interactive ? undefined : false });
 
   if (opts.output) {
     const out = path.resolve(opts.output);

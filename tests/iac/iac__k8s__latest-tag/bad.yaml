@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          image: nginx # ruleid: iac/k8s/latest-tag
+        - name: cache
+          image: redis:latest # ruleid: iac/k8s/latest-tag

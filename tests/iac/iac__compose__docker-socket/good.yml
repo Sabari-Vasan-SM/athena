@@ -1,0 +1,9 @@
+services:
+  app:
+    image: example/app:1.0
+    volumes:
+      - data:/var/lib/app
+      - ./config:/etc/app:ro
+      - ${DOCKER_SOCK}:/var/run/docker.sock
+volumes:
+  data: {}

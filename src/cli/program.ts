@@ -142,8 +142,8 @@ export function buildProgram(): Command {
   const scanCmds = () => import('./commands/scan.js');
   program
     .command('scan')
-    .description('Scan for secrets, vulnerable dependencies and review issues; apply the policy, baseline and triage; evaluate the quality gate')
-    .option('--only <scanners>', 'Comma-separated: secrets, deps, review (default: secrets,deps; plus review when scanning a change)')
+    .description('Scan for secrets, vulnerable dependencies, code (SAST) and infrastructure (IaC) issues, plus review checks on a change; apply the policy, baseline and triage; evaluate the quality gate')
+    .option('--only <scanners>', 'Comma-separated: secrets, deps, sast, iac, external, review (default: all but review; review is added when scanning a change)')
     .option('--base <ref>', 'Scan the changes since this ref (merge-base..HEAD, like a pull request)')
     .option('--staged', 'Scan what is staged for commit')
     .option('--changed', 'Scan working-tree changes')
@@ -155,9 +155,10 @@ export function buildProgram(): Command {
     .option('--no-baseline', 'Ignore .athena/baseline.json (every finding counts as new)')
     .option('--policy-from <ref>', 'Use the policy, baseline and triage committed at this ref, and report changes to them (CI)')
     .option('--offline', 'Do not contact the network (dependency audits are skipped and reported as skipped)')
+    .option('--include-tests', 'Also analyze test files with SAST rules (skipped by default)')
     .option('--no-fail', 'Always exit 0, even when the gate fails')
     .option('--list-rules', 'List the rules Athena knows and exit')
-    .action(run(async (o: { only?: string; base?: string; staged?: boolean; changed?: boolean; format?: string; output?: string; failOn?: string; minConfidence?: string; unrated?: string; baseline?: boolean; policyFrom?: string; offline?: boolean; fail?: boolean; listRules?: boolean }, cmd: Command) =>
+    .action(run(async (o: { only?: string; base?: string; staged?: boolean; changed?: boolean; format?: string; output?: string; failOn?: string; minConfidence?: string; unrated?: string; baseline?: boolean; policyFrom?: string; offline?: boolean; includeTests?: boolean; fail?: boolean; listRules?: boolean }, cmd: Command) =>
       (await scanCmds()).scanCommand({ ...globals(cmd), ...o, noBaseline: o.baseline === false, noFail: o.fail === false, signal: controller.signal }),
     ));
 

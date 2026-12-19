@@ -6,4 +6,4 @@
 ::error title=Athena gate::Gate failed: 1 open critical finding (fail on: high); Coverage incomplete: pip-audit failed
 ::warning title=Athena coverage gap::pip-audit (dependency, requirements.txt): failed — pip-audit exited with code 2
 ::notice title=Athena coverage gap::semgrep (sast): unavailable — semgrep is not installed
-::notice title=Athena coverage::Not covered by any engine: sast, iac, license, quality, memory.
+::notice title=Athena coverage::Not covered by any engine: sast, iac.

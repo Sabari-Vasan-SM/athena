@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: builder
+spec:
+  containers:
+    - name: builder
+      image: docker:27.3
+      volumeMounts:
+        - name: sock
+          mountPath: /var/run/docker.sock
+  volumes:
+    - name: sock
+      hostPath: # ruleid: iac/k8s/host-path
+        path: /var/run/docker.sock
+    - name: logs
+      hostPath: # ruleid: iac/k8s/host-path
+        path: /var/log

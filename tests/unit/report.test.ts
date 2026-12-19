@@ -135,7 +135,7 @@ describe('report formats: golden output', () => {
     expect(out).toContain('Not counted: 1 baselined · 1 suppressed · 1 triaged');
     expect(out).toContain('[triaged (accepted-risk)]');
     expect(out).toMatch(/pip-audit\s+dependency\s+failed/);
-    expect(out).toContain('Not covered by any engine: sast, iac, license, quality, memory');
+    expect(out).toContain('Not covered by any engine: sast, iac');
     expect(out).not.toMatch(/\x1b\[/);
   });
 

@@ -16,6 +16,8 @@ export interface ScanContext {
   /** Do not contact the network (audit tools that query advisory databases are skipped). */
   offline?: boolean;
   signal?: AbortSignal;
+  /** Analyze test code with SAST rules too (default: test files are skipped, as most SAST tools do). */
+  includeTests?: boolean;
 }
 
 export interface ScannerOutput {

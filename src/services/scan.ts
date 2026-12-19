@@ -3,6 +3,13 @@ import { git, isSafeRef, workingChanges, changesSince } from '../core/git/git.js
 import { Coverage, Finding, type Category, type ScanResult } from '../core/findings/finding.js';
 import { saveFindings } from '../core/findings/store.js';
 import { builtinScanners } from '../core/scanners/index.js';
+import { SAST_ENGINE, sastScanner } from '../core/scanners/sast.js';
+import { IAC_ENGINE, IAC_RULES, iacScanner } from '../core/scanners/iac.js';
+import { externalScanners, mergeAcrossEngines } from '../core/scanners/external/index.js';
+import { EXTERNAL_ENGINES } from '../core/policy/policy.js';
+import { loadPolicy } from '../core/policy/policy.js';
+import { SAST_RULES } from '../core/sast/rules/index.js';
+import { SECRET_PATTERNS } from '../core/security/secrets.js';
 import { runScanners, type ScanContext } from '../core/scanners/types.js';
 import type { CategoryRating, FindingStatus, ReportInput } from '../core/report/index.js';
 import { projectSession } from './project-session.js';
@@ -18,7 +25,7 @@ import { ATHENA_VERSION } from './version.js';
  * run are reported in coverage, never dropped; a scope Git can't compute is an error.
  */
 
-export const SCAN_TARGETS = ['secrets', 'deps', 'review'] as const;
+export const SCAN_TARGETS = ['secrets', 'deps', 'sast', 'iac', 'review', 'external'] as const;
 export type ScanTarget = (typeof SCAN_TARGETS)[number];
 export type ScanMode = ScanResult['scope']['mode'];
 
@@ -26,8 +33,10 @@ export interface RunScanOptions {
   mode: ScanMode;
   /** Base ref for mode `base`. */
   base?: string;
-  /** Scanners to run. Default: secrets and deps; review too when scanning a change. */
+  /** Scanners to run. Default: every built-in one; review only when scanning a change. */
   only?: ScanTarget[];
+  /** Analyze test files with SAST rules too. */
+  includeTests?: boolean;
   /** Don't contact the network: dependency audits are skipped (and reported as skipped). */
   offline?: boolean;
   timeoutMs?: number;
@@ -39,7 +48,7 @@ export interface RunScanOptions {
 
 export function parseTargets(raw: string | undefined): ScanTarget[] | undefined {
   if (raw === undefined) return undefined;
-  const alias: Record<string, ScanTarget> = { secret: 'secrets', secrets: 'secrets', dep: 'deps', deps: 'deps', dependencies: 'deps', dependency: 'deps', review: 'review' };
+  const alias: Record<string, ScanTarget> = { secret: 'secrets', secrets: 'secrets', dep: 'deps', deps: 'deps', dependencies: 'deps', dependency: 'deps', sast: 'sast', code: 'sast', iac: 'iac', infra: 'iac', review: 'review', external: 'external', tools: 'external' };
   const out = new Set<ScanTarget>();
   for (const part of raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)) {
     const t = alias[part];
@@ -70,11 +79,24 @@ async function filesInScope(root: string, mode: ScanMode, base: string | undefin
   return changes.filter((c) => c.status !== 'deleted').map((c) => c.path);
 }
 
+const EXTERNAL_ENGINE_IDS = new Set<string>(EXTERNAL_ENGINES);
+
+const DEFAULT_TARGETS: ScanTarget[] = ['secrets', 'deps', 'sast', 'iac', 'external'];
+/** Categories each target is expected to cover. Optional external engines add coverage but are never expected. */
+const TARGET_CATEGORY: Record<ScanTarget, Category[]> = { secrets: ['secret'], deps: ['dependency'], sast: ['sast'], iac: ['iac'], review: ['review'], external: [] };
+
+export function scanTargets(opts: Pick<RunScanOptions, 'only' | 'mode'>): Set<ScanTarget> {
+  return new Set<ScanTarget>(opts.only ?? (opts.mode === 'all' ? DEFAULT_TARGETS : [...DEFAULT_TARGETS, 'review']));
+}
+
+/** Rule counts per engine, for rating bases. */
+export const RULES_BY_ENGINE: Record<string, number> = { [SAST_ENGINE]: SAST_RULES.length, [IAC_ENGINE]: IAC_RULES.length, 'athena-secrets': SECRET_PATTERNS.length };
+
 export async function runScan(root: string, opts: RunScanOptions): Promise<ScanResult> {
-  const targets = new Set<ScanTarget>(opts.only ?? (opts.mode === 'all' ? ['secrets', 'deps'] : ['secrets', 'deps', 'review']));
+  const targets = scanTargets(opts);
   const { config } = await loadConfig(root);
   const files = await filesInScope(root, opts.mode, opts.base, opts.signal);
-  const ctx: ScanContext = { root, config, mode: opts.mode, ...(opts.base ? { base: opts.base } : {}), ...(files ? { files } : {}), offline: opts.offline, signal: opts.signal };
+  const ctx: ScanContext = { root, config, mode: opts.mode, ...(opts.base ? { base: opts.base } : {}), ...(files ? { files } : {}), offline: opts.offline, signal: opts.signal, ...(opts.includeTests ? { includeTests: true } : {}) };
 
   // Dependency audits pick tools from the project model's ecosystems.
   const model = targets.has('deps') ? ((await projectSession(root).model()) ?? (await analyzeProject(root, { signal: opts.signal })).model) : undefined;
@@ -85,8 +107,18 @@ export async function runScan(root: string, opts: RunScanOptions): Promise<ScanR
     timeoutMs: opts.timeoutMs,
     onTool: opts.onTool,
   }).filter((s) => targets.has('secrets') || s.category !== 'secret');
+  if (targets.has('sast')) scanners.push(sastScanner);
+  if (targets.has('iac')) scanners.push(iacScanner);
+  if (targets.has('external')) {
+    const policy = await loadPolicy(root);
+    scanners.push(...externalScanners({ policy, timeoutMs: opts.timeoutMs, onTool: (e) => (e.phase === 'start' ? opts.onTool?.(e.tool) : undefined) }));
+  }
 
   const result = await runScanners(scanners, ctx);
+  // Engines several tools report on are merged (same place and CWE, or same package and advisory).
+  result.findings = mergeAcrossEngines(result.findings);
+  // Optional engines: not installed or not configured is not a gap in this scan.
+  result.coverage = result.coverage.map((c) => (EXTERNAL_ENGINE_IDS.has(c.engine) ? { ...c, optional: true } : c));
   if (targets.has('review') && opts.mode === 'all') {
     // The review scanner reported itself skipped: say why in words a reader can act on.
     result.coverage = result.coverage.map((c) => (c.category === 'review' && c.status === 'skipped' ? Coverage.parse({ ...c, reason: 'review checks need a change: use --base <ref>, --staged or --changed' }) : c));
@@ -96,8 +128,10 @@ export async function runScan(root: string, opts: RunScanOptions): Promise<ScanR
 }
 
 /** Ratings and statuses in the shape the report renderers take. */
-export function reportInput(root: string, result: ScanResult, evaluated?: EvaluatedFindings): ReportInput {
-  if (!evaluated) return { result, root, toolVersion: ATHENA_VERSION };
+export function reportInput(root: string, result: ScanResult, evaluated?: EvaluatedFindings, targets?: Set<ScanTarget>): ReportInput {
+  // Gaps are reported against what this scan set out to cover: the scanners it ran and the gated categories.
+  const expected = [...new Set<Category>([...(targets ? [...targets].flatMap((t) => TARGET_CATEGORY[t]) : []), ...(evaluated?.policy.gate.categories ?? [])])].filter((c) => c !== 'review' || result.scope.mode !== 'all');
+  if (!evaluated) return { result, root, toolVersion: ATHENA_VERSION, ...(targets ? { expected } : {}) };
   const statuses: Record<string, FindingStatus> = {};
   for (const [fp, s] of Object.entries(evaluated.statuses)) statuses[fp] = s.status;
   const ratings: Partial<Record<Category, CategoryRating>> = {};
@@ -108,6 +142,7 @@ export function reportInput(root: string, result: ScanResult, evaluated?: Evalua
     notes: evaluated.notes,
     gate: { passed: evaluated.gate.passed, reasons: [...evaluated.gate.reasons, ...evaluated.gate.warnings.map((w) => `warning: ${w}`)] },
     ratings,
+    expected,
     root,
     toolVersion: ATHENA_VERSION,
   };
@@ -120,7 +155,7 @@ export interface ScanAndEvaluate {
 
 export async function scanAndEvaluate(root: string, opts: RunScanOptions & Omit<EvaluateOptions, 'signal'>): Promise<ScanAndEvaluate> {
   const result = await runScan(root, opts);
-  const evaluated = await evaluateFindings(root, result, opts);
+  const evaluated = await evaluateFindings(root, result, { rulesByEngine: RULES_BY_ENGINE, ...opts });
   return { result, evaluated };
 }
 

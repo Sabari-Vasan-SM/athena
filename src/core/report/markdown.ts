@@ -1,6 +1,8 @@
 import type { Severity } from '../findings/finding.js';
 import {
   coverageGaps,
+  coverageShown,
+  optionalNotUsedText,
   DISPLAY_ORDER,
   displayTitle,
   engineText,
@@ -93,14 +95,17 @@ export function renderMarkdown(input: ReportInput): string {
 
   // Coverage gaps: always stated, including "none".
   const gaps = coverageGaps(r.coverage);
-  const uncovered = uncoveredCategories(r.coverage);
+  const uncovered = uncoveredCategories(r.coverage, input.expected);
   lines.push('#### Coverage', '');
   if (!r.coverage.length) lines.push('- **No engine reported coverage: nothing was checked.**');
   for (const g of gaps) lines.push(`- ${mdCode(g.engine)} (${mdText(g.category)}${g.target ? `, ${mdCode(g.target)}` : ''}): **${g.status}**${g.reason ? ` — ${mdText(g.reason)}` : ''}`);
-  if (r.coverage.length && !gaps.length) lines.push(`- All ${plural(r.coverage.length, 'engine')} ran cleanly.`);
+  const shown = coverageShown(r.coverage);
+  if (shown.length && !gaps.length) lines.push(`- All ${plural(shown.length, 'engine')} ran cleanly.`);
   const network = r.coverage.filter((c) => c.network).map((c) => mdCode(c.engine));
   if (network.length) lines.push(`- Used the network: ${network.join(', ')}.`);
   if (uncovered.length) lines.push(`- Not covered by any engine: ${uncovered.join(', ')}.`);
+  const optional = optionalNotUsedText(r.coverage);
+  if (optional) lines.push(`- Optional engines not used: ${mdText(optional)}.`);
   lines.push('');
 
   lines.push(

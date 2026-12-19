@@ -55,4 +55,4 @@ Coverage
   semgrep         sast        unavailable  semgrep is not installed
   athena-review   review      ok           8 files scanned
   2 engines did not run cleanly; the results above are incomplete.
-  Not covered by any engine: sast, iac, license, quality, memory
+  Not covered by any engine: sast, iac

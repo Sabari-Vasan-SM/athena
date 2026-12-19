@@ -158,7 +158,7 @@ export function toSarif(input: ReportInput): Json {
         },
         invocations: [
           {
-            executionSuccessful: !r.coverage.some((c) => c.status === 'failed' || c.status === 'timeout'),
+            executionSuccessful: !r.coverage.some((c) => !c.optional && (c.status === 'failed' || c.status === 'timeout')),
             ...(endTime ? { endTimeUtc: endTime } : {}),
             toolExecutionNotifications: gaps.map(notification),
           },

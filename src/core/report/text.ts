@@ -2,6 +2,8 @@ import pc from 'picocolors';
 import type { Finding, Severity } from '../findings/finding.js';
 import {
   coverageGaps,
+  coverageShown,
+  optionalNotUsedText,
   DISPLAY_ORDER,
   displayTitle,
   engineText,
@@ -117,10 +119,11 @@ export function renderText(input: ReportInput, opts: TextOptions = {}): string {
   // ── Coverage: always printed, gaps first-class ──
   out.push('', c.bold('Coverage'));
   if (!r.coverage.length) out.push(c.yellow(cut('  No engine reported coverage: nothing was checked.', W)));
-  const ew = Math.max(0, ...r.coverage.map((x) => x.engine.length));
-  const kw = Math.max(0, ...r.coverage.map((x) => x.category.length));
-  const sw = Math.max(0, ...r.coverage.map((x) => x.status.length));
-  for (const cov of r.coverage) {
+  const shown = coverageShown(r.coverage);
+  const ew = Math.max(0, ...shown.map((x) => x.engine.length));
+  const kw = Math.max(0, ...shown.map((x) => x.category.length));
+  const sw = Math.max(0, ...shown.map((x) => x.status.length));
+  for (const cov of shown) {
     const details: string[] = [];
     if (cov.target) details.push(cov.target);
     if (cov.filesScanned !== undefined) details.push(plural(cov.filesScanned, 'file') + ' scanned');
@@ -136,8 +139,10 @@ export function renderText(input: ReportInput, opts: TextOptions = {}): string {
   }
   const gaps = coverageGaps(r.coverage);
   if (gaps.length) out.push(c.yellow(cut(`  ${plural(gaps.length, 'engine')} did not run cleanly; the results above are incomplete.`, W)));
-  const uncovered = uncoveredCategories(r.coverage);
+  const uncovered = uncoveredCategories(r.coverage, input.expected);
   if (uncovered.length) out.push(c.dim(cut(`  Not covered by any engine: ${uncovered.join(', ')}`, W)));
+  const optional = optionalNotUsedText(r.coverage);
+  if (optional) out.push(c.dim(cut(`  Optional engines not used: ${optional}`, W)));
 
   return `${out.join('\n')}\n`;
 }

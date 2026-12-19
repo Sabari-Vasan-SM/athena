@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: agent
+spec:
+  template:
+    spec:
+      hostNetwork: true # ruleid: iac/k8s/host-namespaces
+      hostPID: true # ruleid: iac/k8s/host-namespaces
+      containers:
+        - name: agent
+          image: example/agent:2.1.0

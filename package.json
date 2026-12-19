@@ -37,7 +37,8 @@
     "build:web": "vite build --config web/vite.config.ts",
     "dev:web": "vite --config web/vite.config.ts",
     "bench": "npm run build:cli && node bench/run.mjs",
-    "bench:check": "npm run build:cli && node bench/run.mjs --check"
+    "bench:check": "npm run build:cli && node bench/run.mjs --check",
+    "docs:coverage": "vitest run tests/unit/coverage-doc.test.ts -u"
   },
   "keywords": [
     "ai",
