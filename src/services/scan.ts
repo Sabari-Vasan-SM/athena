@@ -35,6 +35,8 @@ export interface RunScanOptions {
   base?: string;
   /** Scanners to run. Default: every built-in one; review only when scanning a change. */
   only?: ScanTarget[];
+  /** Analyze test files with SAST rules too. */
+  includeTests?: boolean;
   /** Don't contact the network: dependency audits are skipped (and reported as skipped). */
   offline?: boolean;
   timeoutMs?: number;
@@ -94,7 +96,7 @@ export async function runScan(root: string, opts: RunScanOptions): Promise<ScanR
   const targets = scanTargets(opts);
   const { config } = await loadConfig(root);
   const files = await filesInScope(root, opts.mode, opts.base, opts.signal);
-  const ctx: ScanContext = { root, config, mode: opts.mode, ...(opts.base ? { base: opts.base } : {}), ...(files ? { files } : {}), offline: opts.offline, signal: opts.signal };
+  const ctx: ScanContext = { root, config, mode: opts.mode, ...(opts.base ? { base: opts.base } : {}), ...(files ? { files } : {}), offline: opts.offline, signal: opts.signal, ...(opts.includeTests ? { includeTests: true } : {}) };
 
   // Dependency audits pick tools from the project model's ecosystems.
   const model = targets.has('deps') ? ((await projectSession(root).model()) ?? (await analyzeProject(root, { signal: opts.signal })).model) : undefined;

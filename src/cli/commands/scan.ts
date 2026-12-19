@@ -26,6 +26,7 @@ export interface ScanOptions extends GlobalOptions {
   noBaseline?: boolean;
   policyFrom?: string;
   offline?: boolean;
+  includeTests?: boolean;
   listRules?: boolean;
   noFail?: boolean;
   signal?: AbortSignal;
@@ -49,7 +50,7 @@ function printRules(): void {
   if (ui.isJson()) return ui.json(rules);
   ui.heading(`Athena rules (${rules.length})`);
   for (const r of rules) ui.line(`  ${r.id.padEnd(44)} ${ui.dim(`${r.category}${r.potential ? ', potential' : ''}`)}  ${r.title}`);
-  ui.line(ui.dim('\nRun `athena explain <ruleId>` for details. External engines (later releases) bring their own rules.'));
+  ui.line(ui.dim('\nRun `athena explain <ruleId>` for details. Optional external engines (Semgrep, Gitleaks, Trivy, OSV-Scanner) bring their own rules.'));
 }
 
 export async function scanCommand(opts: ScanOptions): Promise<number> {
@@ -75,6 +76,7 @@ export async function scanCommand(opts: ScanOptions): Promise<number> {
       base: opts.base,
       only,
       offline: opts.offline,
+      includeTests: opts.includeTests,
       signal: opts.signal,
       onTool: (tool) => sp?.update(`Running ${tool}...`),
       save: true,

@@ -5,6 +5,7 @@ import type { CoverageInput, FindingInput } from '../findings/finding.js';
 import { codeFingerprint, normalizeLine, occurrenceCounter } from '../findings/fingerprint.js';
 import { mapLimit, sniffBinary, walkProject, type FileEntry } from '../fs/walker.js';
 import { athenaDir } from '../paths.js';
+import { TEST_FILE } from '../patterns.js';
 import { readFileIndex } from '../state/state.js';
 import { SastCache, type CachedResult } from '../sast/cache.js';
 import { analyzeFile, defaultMessage, languageOf, MAX_SAST_FILE_BYTES } from '../sast/engine.js';
@@ -114,8 +115,13 @@ export async function scanSast(ctx: ScanContext, opts: SastScanOptions = {}): Pr
   const findings: FindingInput[] = [];
   let scanned = 0;
 
+  let testFiles = 0;
   const candidates = files.filter((f) => {
-    if (languageOf(f.path)) return true;
+    if (languageOf(f.path)) {
+      // Test code deliberately does unsafe things (disables TLS, echoes input); not analyzed unless asked.
+      if (!ctx.includeTests && TEST_FILE.test(f.path)) return (testFiles++, false);
+      return true;
+    }
     const ext = f.path.slice(f.path.lastIndexOf('.') + 1).toLowerCase();
     const lang = UNSUPPORTED_SOURCE[ext];
     if (lang && f.path.includes('.')) unsupported.set(lang, (unsupported.get(lang) ?? 0) + 1);
@@ -170,6 +176,7 @@ export async function scanSast(ctx: ScanContext, opts: SastScanOptions = {}): Pr
   if (unsupported.size) notes.push(`no rules for ${[...unsupported].sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} (${n} file${n === 1 ? '' : 's'})`).join(', ')}`);
   if (parseErrors.length) notes.push(`${parseErrors.length} file(s) could not be parsed: ${parseErrors.slice(0, 5).join(', ')}${parseErrors.length > 5 ? ', …' : ''}`);
   if (ruleErrors.size) notes.push(`rules that failed on some files: ${[...ruleErrors].slice(0, 10).join(', ')}`);
+  if (testFiles) notes.push(`${testFiles} test file(s) not analyzed (use --include-tests to analyze them)`);
   if (skipped.minified) notes.push(`${skipped.minified} minified/generated file(s) not analyzed`);
   notes.push('pattern and local data-flow checks within one function; no cross-file analysis');
 
