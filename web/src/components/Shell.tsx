@@ -74,9 +74,12 @@ export function Sidebar() {
       <div className="nav__heading">Tools</div>
       <div className="nav__group">
         <NavItem to="/context" label="Context" icon={Icon.context} />
+        <NavItem to="/findings" label="Findings" icon={Icon.shield} />
         <NavItem to="/security" label="Security scan" icon={Icon.shield} />
         <NavItem to="/agents" label="AI Agents" icon={Icon.agents} />
         <NavItem to="/activity" label="Activity" icon={Icon.activity} />
+        <NavItem to="/doctor" label="Doctor" icon={Icon.rules} />
+        <NavItem to="/ai" label="AI Settings" icon={Icon.agents} />
       </div>
       <div className="sidebar__legend">
         <span><SyncDot state="synchronized" /> in sync</span>

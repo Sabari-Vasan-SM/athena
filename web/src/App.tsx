@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { api, ApiError, captureToken, getToken } from './lib/api';
 import { usePath } from './lib/router';
 import { LiveProvider } from './lib/store';
@@ -6,23 +6,32 @@ import type { DocId } from './lib/types';
 import { Sidebar, Toasts, TopBar } from './components/Shell';
 import { Spinner } from './components/ui';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { Overview } from './pages/Overview';
-import { DocPage } from './pages/DocPage';
-import { RulesPage } from './pages/RulesPage';
-import { AgentsPage } from './pages/AgentsPage';
-import { ActivityPage } from './pages/ActivityPage';
-import { SyncPage } from './pages/SyncPage';
-import { SecurityPage } from './pages/SecurityPage';
-import { ContextPage } from './pages/ContextPage';
-import { MemoryPage } from './pages/MemoryPage';
+
+const Overview = lazy(() => import('./pages/Overview').then((m) => ({ default: m.Overview })));
+const DocPage = lazy(() => import('./pages/DocPage').then((m) => ({ default: m.DocPage })));
+const RulesPage = lazy(() => import('./pages/RulesPage').then((m) => ({ default: m.RulesPage })));
+const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })));
+const ActivityPage = lazy(() => import('./pages/ActivityPage').then((m) => ({ default: m.ActivityPage })));
+const SyncPage = lazy(() => import('./pages/SyncPage').then((m) => ({ default: m.SyncPage })));
+const SecurityPage = lazy(() => import('./pages/SecurityPage').then((m) => ({ default: m.SecurityPage })));
+const ContextPage = lazy(() => import('./pages/ContextPage').then((m) => ({ default: m.ContextPage })));
+const MemoryPage = lazy(() => import('./pages/MemoryPage').then((m) => ({ default: m.MemoryPage })));
+const FindingsPage = lazy(() => import('./pages/FindingsPage').then((m) => ({ default: m.FindingsPage })));
+const DoctorPage = lazy(() => import('./pages/DoctorPage').then((m) => ({ default: m.DoctorPage })));
+const AiSettingsPage = lazy(() => import('./pages/AiSettingsPage').then((m) => ({ default: m.AiSettingsPage })));
 
 const DOC_IDS = new Set<DocId>(['project', 'architecture', 'database', 'api', 'auth', 'security', 'testing', 'debugging', 'performance', 'code-review', 'deployment', 'rules']);
 
 function Routes() {
   const path = usePath();
+  useEffect(() => {
+    document.getElementById('main')?.scrollTo?.(0, 0);
+  }, [path]);
   return (
     <ErrorBoundary resetKey={path}>
-      <Page path={path} />
+      <Suspense fallback={<div className="page-loading"><Spinner /></div>}>
+        <Page path={path} />
+      </Suspense>
     </ErrorBoundary>
   );
 }
@@ -34,10 +43,13 @@ function Page({ path }: { path: string }) {
   if (path === '/rules') return <RulesPage />;
   if (path === '/sync') return <SyncPage />;
   if (path === '/security') return <SecurityPage />;
+  if (path === '/findings') return <FindingsPage />;
   if (path === '/context') return <ContextPage />;
   if (path === '/memory') return <MemoryPage />;
   if (path === '/agents') return <AgentsPage />;
   if (path === '/activity') return <ActivityPage />;
+  if (path === '/doctor') return <DoctorPage />;
+  if (path === '/ai') return <AiSettingsPage />;
   return (
     <div className="page">
       <h1 className="page__title">Not found</h1>
@@ -104,6 +116,7 @@ export function App() {
   return (
     <LiveProvider>
       <div className="app">
+        <a className="skip-link" href="#main">Skip to main content</a>
         <TopBar projectName={session.project} />
         <div className="app__body">
           <Sidebar />

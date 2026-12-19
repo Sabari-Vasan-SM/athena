@@ -179,10 +179,61 @@ export function renderMarkdown(review, sync) {
   return `${lines.join('\n')}\n`;
 }
 
-const [cmd, a, b] = process.argv.slice(2);
+export function buildInlineComments(scanReport, existingJsonl = '', maxComments = 20) {
+  const seenFingerprints = new Set();
+  for (const line of String(existingJsonl).split('\n')) {
+    if (!line.trim()) continue;
+    let c;
+    try {
+      c = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const body = typeof c.body === 'string' ? c.body : '';
+    for (const m of body.matchAll(/<!-- athena-finding:([a-f0-9]{6,64}) -->/g)) {
+      seenFingerprints.add(m[1]);
+    }
+  }
+
+  const comments = [];
+  const cap = Math.max(0, Number(maxComments) || 20);
+  for (const f of scanReport?.findings ?? []) {
+    if (comments.length >= cap) break;
+    if (f.status && f.status !== 'open') continue;
+    const file = f.location?.file;
+    const line = f.location?.startLine;
+    if (!file || !line || line < 1) continue;
+    if (f.fingerprint && seenFingerprints.has(f.fingerprint)) continue;
+    const marker = f.fingerprint ? `<!-- athena-finding:${f.fingerprint} -->\n` : '';
+    const msg = `${marker}**${md(f.severity?.toUpperCase() ?? 'INFO')}** (${code(f.ruleId)}): ${md(f.message)}`;
+    comments.push({
+      path: String(file).replace(/^\.\//, ''),
+      line: Number(line),
+      side: 'RIGHT',
+      body: msg,
+    });
+  }
+  return {
+    event: 'COMMENT',
+    body: `${MARKER}\nAthena scan posted ${comments.length} inline finding comment(s).`,
+    comments,
+  };
+}
+
+const [cmd, a, b, c] = process.argv.slice(2);
 if (cmd === 'sync') process.exitCode = syncCommand(a);
 else if (cmd === 'review') process.exitCode = reviewCommand(a);
 else if (cmd === 'markdown') process.stdout.write(renderMarkdown(load(a), load(b)));
+else if (cmd === 'inline-comments') {
+  let existing = '';
+  try {
+    if (b) existing = readFileSync(b, 'utf8');
+  } catch {
+    /* no existing review comments */
+  }
+  const payload = buildInlineComments(load(a), existing, c);
+  process.stdout.write(`${JSON.stringify(payload)}\n`);
+}
 else if (cmd === 'find-comment') {
   let text = '';
   try {

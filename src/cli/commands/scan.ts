@@ -10,6 +10,7 @@ import { writeFileAtomic } from '../../core/util/fs.js';
 import { AthenaError, EXIT } from '../../services/errors.js';
 import { baselineFindings, evaluateFindings, pruneBaselineFile, triageFinding, untriageFinding } from '../../services/findings.js';
 import { findByPrefix, parseTargets, reportInput, runScan, scanAndEvaluate, scanTargets, type ScanMode } from '../../services/scan.js';
+import { explainFindingsWithAi, type AiExplanation } from '../../services/review-ai.js';
 import { requireProjectRoot, type GlobalOptions } from '../context.js';
 import * as ui from '../ui/term.js';
 
@@ -27,6 +28,8 @@ export interface ScanOptions extends GlobalOptions {
   policyFrom?: string;
   offline?: boolean;
   includeTests?: boolean;
+  aiExplain?: boolean;
+  aiProvider?: string;
   listRules?: boolean;
   noFail?: boolean;
   signal?: AbortSignal;
@@ -90,7 +93,23 @@ export async function scanCommand(opts: ScanOptions): Promise<number> {
     throw err;
   }
   const { result, evaluated } = scanned;
-  const report = render(format, reportInput(root, result, evaluated, scanTargets({ only, mode })), { color: interactive ? undefined : false });
+  const aiExplanations: AiExplanation[] = opts.aiExplain
+    ? await explainFindingsWithAi(root, evaluated.findings, { providerId: opts.aiProvider, signal: opts.signal })
+    : [];
+  let report = render(format, reportInput(root, result, evaluated, scanTargets({ only, mode })), { color: interactive ? undefined : false });
+  if (aiExplanations.length) {
+    if (format === 'json') {
+      const parsed = JSON.parse(report) as Record<string, unknown>;
+      parsed.aiExplanations = aiExplanations;
+      report = JSON.stringify(parsed, null, 2);
+    } else if (format === 'text' || format === 'markdown') {
+      const lines = ['', 'AI Explanations (INFERRED — never changes severity or gate):'];
+      for (const e of aiExplanations) {
+        lines.push(`- [${e.label}] ${e.ruleId} (${e.fingerprint.slice(0, 8)}, ${e.provider}/${e.model}): ${e.explanation}`);
+      }
+      report = `${report.trimEnd()}\n${lines.join('\n')}`;
+    }
+  }
 
   if (opts.output) {
     const out = path.resolve(opts.output);

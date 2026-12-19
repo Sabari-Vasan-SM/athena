@@ -5,6 +5,8 @@ import { saveFindings } from '../core/findings/store.js';
 import { builtinScanners } from '../core/scanners/index.js';
 import { SAST_ENGINE, sastScanner } from '../core/scanners/sast.js';
 import { IAC_ENGINE, IAC_RULES, iacScanner } from '../core/scanners/iac.js';
+import { LICENSE_ENGINE, licenseScanner } from '../core/scanners/licenses.js';
+import { QUALITY_ENGINE, qualityScanner } from '../core/scanners/quality.js';
 import { externalScanners, mergeAcrossEngines } from '../core/scanners/external/index.js';
 import { EXTERNAL_ENGINES } from '../core/policy/policy.js';
 import { loadPolicy } from '../core/policy/policy.js';
@@ -25,7 +27,7 @@ import { ATHENA_VERSION } from './version.js';
  * run are reported in coverage, never dropped; a scope Git can't compute is an error.
  */
 
-export const SCAN_TARGETS = ['secrets', 'deps', 'sast', 'iac', 'review', 'external'] as const;
+export const SCAN_TARGETS = ['secrets', 'deps', 'sast', 'iac', 'licenses', 'quality', 'review', 'external'] as const;
 export type ScanTarget = (typeof SCAN_TARGETS)[number];
 export type ScanMode = ScanResult['scope']['mode'];
 
@@ -48,7 +50,7 @@ export interface RunScanOptions {
 
 export function parseTargets(raw: string | undefined): ScanTarget[] | undefined {
   if (raw === undefined) return undefined;
-  const alias: Record<string, ScanTarget> = { secret: 'secrets', secrets: 'secrets', dep: 'deps', deps: 'deps', dependencies: 'deps', dependency: 'deps', sast: 'sast', code: 'sast', iac: 'iac', infra: 'iac', review: 'review', external: 'external', tools: 'external' };
+  const alias: Record<string, ScanTarget> = { secret: 'secrets', secrets: 'secrets', dep: 'deps', deps: 'deps', dependencies: 'deps', dependency: 'deps', sast: 'sast', code: 'sast', iac: 'iac', infra: 'iac', license: 'licenses', licenses: 'licenses', quality: 'quality', maintainability: 'quality', review: 'review', external: 'external', tools: 'external' };
   const out = new Set<ScanTarget>();
   for (const part of raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)) {
     const t = alias[part];
@@ -81,16 +83,16 @@ async function filesInScope(root: string, mode: ScanMode, base: string | undefin
 
 const EXTERNAL_ENGINE_IDS = new Set<string>(EXTERNAL_ENGINES);
 
-const DEFAULT_TARGETS: ScanTarget[] = ['secrets', 'deps', 'sast', 'iac', 'external'];
+const DEFAULT_TARGETS: ScanTarget[] = ['secrets', 'deps', 'sast', 'iac', 'licenses', 'quality', 'external'];
 /** Categories each target is expected to cover. Optional external engines add coverage but are never expected. */
-const TARGET_CATEGORY: Record<ScanTarget, Category[]> = { secrets: ['secret'], deps: ['dependency'], sast: ['sast'], iac: ['iac'], review: ['review'], external: [] };
+const TARGET_CATEGORY: Record<ScanTarget, Category[]> = { secrets: ['secret'], deps: ['dependency'], sast: ['sast'], iac: ['iac'], licenses: ['license'], quality: ['quality'], review: ['review'], external: [] };
 
 export function scanTargets(opts: Pick<RunScanOptions, 'only' | 'mode'>): Set<ScanTarget> {
   return new Set<ScanTarget>(opts.only ?? (opts.mode === 'all' ? DEFAULT_TARGETS : [...DEFAULT_TARGETS, 'review']));
 }
 
 /** Rule counts per engine, for rating bases. */
-export const RULES_BY_ENGINE: Record<string, number> = { [SAST_ENGINE]: SAST_RULES.length, [IAC_ENGINE]: IAC_RULES.length, 'athena-secrets': SECRET_PATTERNS.length };
+export const RULES_BY_ENGINE: Record<string, number> = { [SAST_ENGINE]: SAST_RULES.length, [IAC_ENGINE]: IAC_RULES.length, [LICENSE_ENGINE]: 2, [QUALITY_ENGINE]: 5, 'athena-secrets': SECRET_PATTERNS.length };
 
 export async function runScan(root: string, opts: RunScanOptions): Promise<ScanResult> {
   const targets = scanTargets(opts);
@@ -109,6 +111,8 @@ export async function runScan(root: string, opts: RunScanOptions): Promise<ScanR
   }).filter((s) => targets.has('secrets') || s.category !== 'secret');
   if (targets.has('sast')) scanners.push(sastScanner);
   if (targets.has('iac')) scanners.push(iacScanner);
+  if (targets.has('licenses')) scanners.push(licenseScanner);
+  if (targets.has('quality')) scanners.push(qualityScanner);
   if (targets.has('external')) {
     const policy = await loadPolicy(root);
     scanners.push(...externalScanners({ policy, timeoutMs: opts.timeoutMs, onTool: (e) => (e.phase === 'start' ? opts.onTool?.(e.tool) : undefined) }));

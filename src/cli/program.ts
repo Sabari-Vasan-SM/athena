@@ -143,7 +143,7 @@ export function buildProgram(): Command {
   program
     .command('scan')
     .description('Scan for secrets, vulnerable dependencies, code (SAST) and infrastructure (IaC) issues, plus review checks on a change; apply the policy, baseline and triage; evaluate the quality gate')
-    .option('--only <scanners>', 'Comma-separated: secrets, deps, sast, iac, external, review (default: all but review; review is added when scanning a change)')
+    .option('--only <scanners>', 'Comma-separated: secrets, deps, sast, iac, licenses, quality, external, review (default: all but review; review is added when scanning a change)')
     .option('--base <ref>', 'Scan the changes since this ref (merge-base..HEAD, like a pull request)')
     .option('--staged', 'Scan what is staged for commit')
     .option('--changed', 'Scan working-tree changes')
@@ -156,9 +156,11 @@ export function buildProgram(): Command {
     .option('--policy-from <ref>', 'Use the policy, baseline and triage committed at this ref, and report changes to them (CI)')
     .option('--offline', 'Do not contact the network (dependency audits are skipped and reported as skipped)')
     .option('--include-tests', 'Also analyze test files with SAST rules (skipped by default)')
+    .option('--ai-explain', 'Add consent-gated INFERRED AI explanations for medium+ non-secret findings')
+    .option('--ai-provider <provider>', 'AI provider override for --ai-explain (anthropic, openai, google, ollama)')
     .option('--no-fail', 'Always exit 0, even when the gate fails')
     .option('--list-rules', 'List the rules Athena knows and exit')
-    .action(run(async (o: { only?: string; base?: string; staged?: boolean; changed?: boolean; format?: string; output?: string; failOn?: string; minConfidence?: string; unrated?: string; baseline?: boolean; policyFrom?: string; offline?: boolean; includeTests?: boolean; fail?: boolean; listRules?: boolean }, cmd: Command) =>
+    .action(run(async (o: { only?: string; base?: string; staged?: boolean; changed?: boolean; format?: string; output?: string; failOn?: string; minConfidence?: string; unrated?: string; baseline?: boolean; policyFrom?: string; offline?: boolean; includeTests?: boolean; aiExplain?: boolean; aiProvider?: string; fail?: boolean; listRules?: boolean }, cmd: Command) =>
       (await scanCmds()).scanCommand({ ...globals(cmd), ...o, noBaseline: o.baseline === false, noFail: o.fail === false, signal: controller.signal }),
     ));
 
@@ -166,6 +168,15 @@ export function buildProgram(): Command {
     .command('explain <ruleId>')
     .description('Explain a rule: what it detects, why it matters and what to do')
     .action(run(async (ruleId: string, _o: unknown, cmd: Command) => (await scanCmds()).explainCommand(ruleId, globals(cmd))));
+
+  program
+    .command('sbom')
+    .description('Generate a deterministic Software Bill of Materials (CycloneDX 1.6 or SPDX 2.3)')
+    .option('-f, --format <format>', 'cyclonedx or spdx (default: cyclonedx)')
+    .option('-o, --output <file>', 'Write the SBOM to a file')
+    .action(run(async (o: { format?: string; output?: string }, cmd: Command) =>
+      (await import('./commands/sbom.js')).sbomCommand({ ...globals(cmd), ...o, signal: controller.signal }),
+    ));
 
   const baseline = program.command('baseline').description('Record existing findings so only new ones fail the gate (.athena/baseline.json)');
   baseline.command('show', { isDefault: true }).description('Summarize the baseline').action(run(async (_o: unknown, cmd: Command) => (await scanCmds()).baselineShowCommand(globals(cmd))));

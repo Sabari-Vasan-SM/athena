@@ -64,6 +64,10 @@ const OTHER_RULES: RuleInfo[] = [
   review('policy-weakened', 'Security policy changed on this branch', 'The branch changes .athena/policy.json, baseline.json or triage.json, or adds an athena-ignore comment, compared with the base branch. High when the change relaxes the quality gate.', 'Have a maintainer review the change. With `--policy-from <base>` the gate keeps using the base branch policy until this merges.'),
   review('suppression-without-reason', 'Inline suppression without a reason', 'An `athena-ignore <ruleId>` comment has no `-- <reason>`, so it was not applied.', 'Add a reason: `athena-ignore <ruleId> -- <why this is safe>`.'),
   review('invalid-suppression', 'Inline suppression with no valid rule id', 'An `athena-ignore` comment does not name a valid rule id, so it was not applied.', 'Name exactly one rule: `athena-ignore secret/stripe-key -- <reason>`. Run `athena scan --list-rules` for ids.'),
+  review('only-skip', 'Focused or skipped tests added', 'Added test lines contain `.only`, `.skip`, `xit`, `fit`, `xdescribe`, or `fdescribe`.', 'Remove focus/skip markers before merging so the full test suite runs.'),
+  review('lockfile-drift', 'Manifest changed without lockfile', 'A dependency manifest changed while an existing lockfile in the same directory did not.', 'Update the lockfile with your package manager so installs stay reproducible.'),
+  review('large-pr', 'Large change', 'The change touches more than 25 files or 800 lines.', 'Consider splitting large changes into smaller, focused pull requests.'),
+  review('memory-changed', 'Project memory changed', '`.athena/memory/*.md` files were modified in the change.', 'Review memory edits carefully; unreviewed agent entries are untrusted until confirmed.'),
 ];
 
 const sastRules: RuleInfo[] = SAST_RULES.map((r) => ({
@@ -78,7 +82,69 @@ const sastRules: RuleInfo[] = SAST_RULES.map((r) => ({
 
 const iacRules: RuleInfo[] = IAC_RULES.map((r) => ({ id: r.id, category: 'iac', title: r.title, description: r.description, help: r.help, cwe: r.cwe }));
 
-export const RULES: ReadonlyMap<string, RuleInfo> = new Map([...secretRules, ...OTHER_RULES, ...sastRules, ...iacRules].map((r) => [r.id, r]));
+const licenseRules: RuleInfo[] = [
+  {
+    id: 'license/denied',
+    category: 'license',
+    title: 'Dependency uses a denied license',
+    description: 'A resolved dependency declares a license listed in `.athena/policy.json` under `licenses.deny` (based on local lockfiles and installed package metadata only).',
+    help: 'Replace the dependency with a compatible alternative, or remove it from `licenses.deny` if an exception is approved.',
+    cwe: [],
+  },
+  {
+    id: 'license/warned',
+    category: 'license',
+    title: 'Dependency uses a warned license',
+    description: 'A resolved dependency declares a license listed in `.athena/policy.json` under `licenses.warn` (based on local lockfiles and installed package metadata only).',
+    help: 'Review the license terms for compatibility with your project.',
+    cwe: [],
+  },
+];
+
+const qualityRules: RuleInfo[] = [
+  {
+    id: 'quality/cyclomatic-complexity',
+    category: 'quality',
+    title: 'High cyclomatic complexity',
+    description: 'A function has more independent execution branches than the configured threshold (>15).',
+    help: 'Simplify control flow with early returns or split into smaller helper functions.',
+    cwe: [],
+  },
+  {
+    id: 'quality/cognitive-complexity',
+    category: 'quality',
+    title: 'High cognitive complexity',
+    description: 'A function has deeply nested or hard-to-follow control flow (>15).',
+    help: 'Flatten nested conditionals and extract cohesive helpers.',
+    cwe: [],
+  },
+  {
+    id: 'quality/function-length',
+    category: 'quality',
+    title: 'Function exceeds recommended length',
+    description: 'A function spans more than 80 lines.',
+    help: 'Split long functions into smaller, single-purpose units.',
+    cwe: [],
+  },
+  {
+    id: 'quality/file-length',
+    category: 'quality',
+    title: 'File exceeds recommended line count',
+    description: 'A source file exceeds 500 lines.',
+    help: 'Split large modules into focused, cohesive files.',
+    cwe: [],
+  },
+  {
+    id: 'quality/duplicate-block',
+    category: 'quality',
+    title: 'Duplicate code block',
+    description: 'A block of 50 or more normalized tokens appears in multiple places.',
+    help: 'Extract the duplicated logic into a shared helper.',
+    cwe: [],
+  },
+];
+
+export const RULES: ReadonlyMap<string, RuleInfo> = new Map([...secretRules, ...OTHER_RULES, ...sastRules, ...iacRules, ...licenseRules, ...qualityRules].map((r) => [r.id, r]));
 
 export const ruleInfo = (id: string): RuleInfo | undefined => RULES.get(id);
 export const listRules = (): RuleInfo[] => [...RULES.values()].sort((a, b) => a.id.localeCompare(b.id));

@@ -62,7 +62,8 @@ Generated content sits between `athena:generated` markers. Anything outside the 
 | `athena rules` | `list`, `add "<rule>" --section <name>`, `edit`, `enable`, `disable`, `remove` |
 | `athena agents` | `list`, `add <claude-code\|cursor\|codex\|copilot\|gemini-cli\|antigravity\|windsurf\|cline\|agents-md\|all>`, `remove` |
 | `athena activity` | Show AI agent activity observed through hooks (`-n`, `--agent`) |
-| `athena scan` | Unified scan: secrets, dependency audits, built-in SAST and IaC checks, optional external engines (Semgrep, Gitleaks, Trivy, OSV-Scanner) and (on a change) review checks, with policy, baseline, triage and a quality gate (`--base`, `--staged`, `--changed`, `--only`, `-f text\|json\|markdown\|github\|sarif`, `-o`, `--fail-on`, `--policy-from`, `--offline`, `--include-tests`, `--list-rules`) |
+| `athena scan` | Unified scan: secrets, dependency audits, built-in SAST, IaC, local license and maintainability checks, optional external engines (Semgrep, Gitleaks, Trivy, OSV-Scanner) and (on a change) review checks, with policy, baseline, triage and a quality gate (`--base`, `--staged`, `--changed`, `--only`, `-f text\|json\|markdown\|github\|sarif`, `-o`, `--fail-on`, `--policy-from`, `--offline`, `--include-tests`, `--list-rules`) |
+| `athena sbom` | Generate a deterministic Software Bill of Materials (`--format cyclonedx\|spdx`, `-o <file>`) from lockfiles |
 | `athena baseline` | `show`, `create`, `update`, `prune` — record existing findings so only new ones fail the gate |
 | `athena findings` | `list`, `show <fingerprint>`, `triage <fingerprint> <safe\|false-positive\|accepted-risk\|fixed\|to-review\|clear> --reason …` |
 | `athena explain <ruleId>` | What a rule detects and what to do about it |
