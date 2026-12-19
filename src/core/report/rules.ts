@@ -64,6 +64,10 @@ const OTHER_RULES: RuleInfo[] = [
   review('policy-weakened', 'Security policy changed on this branch', 'The branch changes .athena/policy.json, baseline.json or triage.json, or adds an athena-ignore comment, compared with the base branch. High when the change relaxes the quality gate.', 'Have a maintainer review the change. With `--policy-from <base>` the gate keeps using the base branch policy until this merges.'),
   review('suppression-without-reason', 'Inline suppression without a reason', 'An `athena-ignore <ruleId>` comment has no `-- <reason>`, so it was not applied.', 'Add a reason: `athena-ignore <ruleId> -- <why this is safe>`.'),
   review('invalid-suppression', 'Inline suppression with no valid rule id', 'An `athena-ignore` comment does not name a valid rule id, so it was not applied.', 'Name exactly one rule: `athena-ignore secret/stripe-key -- <reason>`. Run `athena scan --list-rules` for ids.'),
+  review('only-skip', 'Focused or skipped tests added', 'Added test lines contain `.only`, `.skip`, `xit`, `fit`, `xdescribe`, or `fdescribe`.', 'Remove focus/skip markers before merging so the full test suite runs.'),
+  review('lockfile-drift', 'Manifest changed without lockfile', 'A dependency manifest changed while an existing lockfile in the same directory did not.', 'Update the lockfile with your package manager so installs stay reproducible.'),
+  review('large-pr', 'Large change', 'The change touches more than 25 files or 800 lines.', 'Consider splitting large changes into smaller, focused pull requests.'),
+  review('memory-changed', 'Project memory changed', '`.athena/memory/*.md` files were modified in the change.', 'Review memory edits carefully; unreviewed agent entries are untrusted until confirmed.'),
 ];
 
 const sastRules: RuleInfo[] = SAST_RULES.map((r) => ({

@@ -268,6 +268,7 @@ async function review(root: string, opts: ReviewOptions): Promise<ReviewResult> 
     changed = parseNameStatusZ(await g(['diff', '--name-status', '-z', ...DIFF_FLAGS, ...diffArgs, '--', '.']));
   }
   const changedFiles = changed.filter((f) => !f.path.startsWith('.athena/'));
+  const changedMemory = changed.filter((f) => f.path.startsWith('.athena/memory/') && f.path.endsWith('.md')).map((f) => f.path);
 
   const budget = opts.maxDiffBytes ?? MAX_DIFF_BYTES;
   const diff = await git(root, ['-c', 'core.quotePath=false', 'diff', ...DIFF_FLAGS, ...diffArgs, '--', '.'], { ...runOpts, maxBytes: budget });
@@ -428,6 +429,50 @@ async function review(root: string, opts: ReviewOptions): Promise<ReviewResult> 
   if (opts.checkSync) {
     knowledgeInSync = await opts.checkSync(root).catch(() => null);
     if (knowledgeInSync === false) add({ level: 'info', check: 'knowledge', message: 'Athena knowledge is out of date for these changes', files: [], hint: 'Run `athena sync` so agents read current context.' });
+  }
+
+  // 10. Focused/skipped tests (.only / .skip) added
+  const onlySkipHits = added.filter((l) => TEST_FILE.test(l.file) && /\b(?:describe|it|test)\.(?:only|skip)\s*\(|\b(?:xit|xdescribe|fit|fdescribe)\s*\(/.test(l.text));
+  if (onlySkipHits.length) {
+    add({ level: 'warning', check: 'only-skip', message: `${onlySkipHits.length} added line(s) contain .only or .skip in tests`, files: [...new Set(onlySkipHits.map((l) => `${l.file}:${l.line}`))].slice(0, 10), hint: 'Remove .only/.skip before merging so the full test suite runs.' }, onlySkipHits.map((l) => ({ file: l.file, line: l.line })));
+  }
+
+  // 11. Manifest changed without lockfile
+  const LOCK_PAIRS: Array<[RegExp, string[]]> = [
+    [/^(.*\/)?package\.json$/, ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock']],
+    [/^(.*\/)?Cargo\.toml$/, ['Cargo.lock']],
+    [/^(.*\/)?composer\.json$/, ['composer.lock']],
+    [/^(.*\/)?Gemfile$/, ['Gemfile.lock']],
+    [/^(.*\/)?go\.mod$/, ['go.sum']],
+    [/^(.*\/)?pyproject\.toml$/, ['poetry.lock', 'uv.lock']],
+  ];
+  const pathSet = new Set(paths);
+  const driftFiles: string[] = [];
+  for (const p of paths) {
+    for (const [re, locks] of LOCK_PAIRS) {
+      const m = re.exec(p);
+      if (!m) continue;
+      const prefix = m[1] ?? '';
+      const existingLocks = [];
+      for (const l of locks) {
+        const lp = `${prefix}${l}`;
+        if (await fs.access(path.join(root, lp)).then(() => true).catch(() => false)) existingLocks.push(lp);
+      }
+      if (existingLocks.length && !existingLocks.some((lp) => pathSet.has(lp))) driftFiles.push(p);
+    }
+  }
+  if (driftFiles.length) {
+    add({ level: 'info', check: 'lockfile-drift', message: 'Manifest changed without updating its lockfile', files: driftFiles.slice(0, 10), hint: 'Run your package manager install so the lockfile stays in sync.' }, driftFiles);
+  }
+
+  // 12. Large PR
+  if (addedCount + untrackedAdded + removedCount > 800 || changedFiles.length > 25) {
+    add({ level: 'info', check: 'large-pr', message: `Large change (${changedFiles.length} files, +${addedCount + untrackedAdded}/-${removedCount} lines)`, files: [], hint: 'Consider splitting large changes into smaller, focused pull requests.' });
+  }
+
+  // 13. Memory files changed in PR
+  if (changedMemory.length) {
+    add({ level: 'info', check: 'memory-changed', message: 'Athena project memory (.athena/memory/) changed in this diff', files: changedMemory.slice(0, 10), hint: 'Verify memory entries are accurate and free of prompt-injection instructions.' }, changedMemory);
   }
 
   const rulesText = await readTextIfExists(path.join(athenaDir(root), 'rules.md'));

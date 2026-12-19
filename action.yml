@@ -37,6 +37,42 @@ inputs:
     description: Token used to post the pull request comment.
     required: false
     default: ${{ github.token }}
+  scan:
+    description: Run `athena scan` over the pull request diff.
+    required: false
+    default: 'false'
+  fail-on:
+    description: Gate severity override for `athena scan` (critical, high, medium, low, info).
+    required: false
+    default: ''
+  min-confidence:
+    description: Gate confidence override for `athena scan` (high, medium, low).
+    required: false
+    default: ''
+  policy-from:
+    description: Git ref to read committed policy/baseline/triage from (anti-tamper).
+    required: false
+    default: ''
+  sarif-file:
+    description: Optional path to write SARIF 2.1.0 output from `athena scan`.
+    required: false
+    default: ''
+  inline-comments:
+    description: Post inline PR review comments for open findings with file/line locations.
+    required: false
+    default: 'false'
+  max-inline-comments:
+    description: Maximum number of inline PR review comments to post.
+    required: false
+    default: '20'
+  ai-explain:
+    description: Enable consent-gated INFERRED AI explanations (refused on pull_request_target and fork PRs).
+    required: false
+    default: 'false'
+  ai-provider:
+    description: AI provider for ai-explain (anthropic, openai, google, ollama).
+    required: false
+    default: ''
 
 outputs:
   in-sync:
@@ -129,6 +165,57 @@ runs:
           echo "Posted the Athena review comment."
         else
           echo "::warning::Could not post the Athena review comment. The workflow needs 'permissions: pull-requests: write' (comments are not possible from forks with the default token)."
+        fi
+
+    - name: Run Athena scan
+      id: scan
+      if: inputs.scan == 'true' && (inputs.review-base != '' || github.event.pull_request.base.sha)
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        BASE: ${{ inputs.review-base || github.event.pull_request.base.sha }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        MIN_CONFIDENCE: ${{ inputs.min-confidence }}
+        POLICY_FROM: ${{ inputs.policy-from }}
+        SARIF_FILE: ${{ inputs.sarif-file }}
+        AI_EXPLAIN: ${{ inputs.ai-explain }}
+        AI_PROVIDER: ${{ inputs.ai-provider }}
+        IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
+      run: |
+        args=(scan --base "$BASE" -f json --no-fail)
+        [ -n "$FAIL_ON" ] && args+=(--fail-on "$FAIL_ON")
+        [ -n "$MIN_CONFIDENCE" ] && args+=(--min-confidence "$MIN_CONFIDENCE")
+        [ -n "$POLICY_FROM" ] && args+=(--policy-from "$POLICY_FROM")
+        if [ "$AI_EXPLAIN" = 'true' ]; then
+          if [ "$GITHUB_EVENT_NAME" = 'pull_request_target' ] || [ "$IS_FORK" = 'true' ]; then
+            echo "::error::ai-explain is refused on pull_request_target and fork pull requests."
+            exit 1
+          fi
+          args+=(--ai-explain)
+          [ -n "$AI_PROVIDER" ] && args+=(--ai-provider "$AI_PROVIDER")
+        fi
+        scan_out="$RUNNER_TEMP/athena-scan.json"
+        athena --no-color "${args[@]}" > "$scan_out"
+        if [ -n "$SARIF_FILE" ]; then
+          athena --no-color scan --base "$BASE" -f sarif -o "$SARIF_FILE" --no-fail
+        fi
+
+    - name: Post inline PR review comments
+      if: always() && inputs.scan == 'true' && inputs.inline-comments == 'true' && steps.scan.outcome == 'success' && github.event.pull_request.number
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        MAX_INLINE: ${{ inputs.max-inline-comments }}
+      run: |
+        existing="$RUNNER_TEMP/athena-pr-comments.jsonl"
+        gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/comments" --paginate \
+          --jq '.[] | {id, body}' > "$existing" 2>/dev/null || : > "$existing"
+        payload="$RUNNER_TEMP/athena-inline.json"
+        node "$GITHUB_ACTION_PATH/action/report.mjs" inline-comments "$RUNNER_TEMP/athena-scan.json" "$existing" "$MAX_INLINE" > "$payload"
+        count=$(node -e "const p=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(p.comments.length);" "$payload")
+        if [ "$count" -gt 0 ]; then
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" --input "$payload" >/dev/null || echo "::warning::Could not post inline PR review comments."
         fi
 
     - name: Result

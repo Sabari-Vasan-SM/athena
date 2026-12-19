@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `athena review` / `athena scan`: PR review 2.0 checks (`review/only-skip` for `.only`/`.skip` in tests, `review/lockfile-drift` for manifests changed without lockfiles, `review/large-pr`, and `review/memory-changed` for `.athena/memory/*.md` edits).
+- `athena scan --ai-explain`: optional, consent-gated `INFERRED` explanations for medium+ non-secret findings, cached in `.athena/cache/ai/` with secret redaction and untrusted-data fencing.
+- GitHub Action (`action.yml`, `action/report.mjs`): added `scan`, `fail-on`, `min-confidence`, `policy-from`, `sarif-file`, `inline-comments`, `max-inline-comments`, `ai-explain` and `ai-provider` inputs, with deduplicated inline PR review comments and fork/`pull_request_target` guards for AI.
 - `athena sbom`: deterministic CycloneDX 1.6 and SPDX 2.3 SBOM generation from lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `poetry.lock`, `uv.lock`, `Pipfile.lock`, `requirements*.txt`, `go.sum`, `Cargo.lock`, `composer.lock`, `Gemfile.lock`) with `purl`, scope, hashes and local licenses.
 - `athena scan`: local-only dependency license checking (`athena-licenses`) against `licenses.deny` and `licenses.warn` in `.athena/policy.json` (lockfiles, `node_modules`, `site-packages`, Cargo registry cache; unknown stays `UNKNOWN`, no network lookups).
 - `athena scan`: JS/TS maintainability checks (`athena-quality`) for cyclomatic complexity, cognitive complexity, function length, file length and token-window duplicate blocks (off in the default gate).

@@ -31,7 +31,24 @@ describe('GitHub Action', () => {
   it('action.yml declares the documented inputs and outputs, and never interpolates expressions into scripts', async () => {
     const action = YAML.parse(await fs.readFile(path.join(REPO_ROOT, 'action.yml'), 'utf8'));
     expect(action.runs.using).toBe('composite');
-    expect(Object.keys(action.inputs)).toEqual(['check-sync', 'review', 'review-base', 'comment', 'version', 'working-directory', 'github-token']);
+    expect(Object.keys(action.inputs)).toEqual([
+      'check-sync',
+      'review',
+      'review-base',
+      'comment',
+      'version',
+      'working-directory',
+      'github-token',
+      'scan',
+      'fail-on',
+      'min-confidence',
+      'policy-from',
+      'sarif-file',
+      'inline-comments',
+      'max-inline-comments',
+      'ai-explain',
+      'ai-provider',
+    ]);
     expect(action.inputs['check-sync'].default).toBe('true');
     expect(action.inputs.review.default).toBe('true');
     expect(action.inputs.comment.default).toBe('false');

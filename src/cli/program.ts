@@ -156,9 +156,11 @@ export function buildProgram(): Command {
     .option('--policy-from <ref>', 'Use the policy, baseline and triage committed at this ref, and report changes to them (CI)')
     .option('--offline', 'Do not contact the network (dependency audits are skipped and reported as skipped)')
     .option('--include-tests', 'Also analyze test files with SAST rules (skipped by default)')
+    .option('--ai-explain', 'Add consent-gated INFERRED AI explanations for medium+ non-secret findings')
+    .option('--ai-provider <provider>', 'AI provider override for --ai-explain (anthropic, openai, google, ollama)')
     .option('--no-fail', 'Always exit 0, even when the gate fails')
     .option('--list-rules', 'List the rules Athena knows and exit')
-    .action(run(async (o: { only?: string; base?: string; staged?: boolean; changed?: boolean; format?: string; output?: string; failOn?: string; minConfidence?: string; unrated?: string; baseline?: boolean; policyFrom?: string; offline?: boolean; includeTests?: boolean; fail?: boolean; listRules?: boolean }, cmd: Command) =>
+    .action(run(async (o: { only?: string; base?: string; staged?: boolean; changed?: boolean; format?: string; output?: string; failOn?: string; minConfidence?: string; unrated?: string; baseline?: boolean; policyFrom?: string; offline?: boolean; includeTests?: boolean; aiExplain?: boolean; aiProvider?: string; fail?: boolean; listRules?: boolean }, cmd: Command) =>
       (await scanCmds()).scanCommand({ ...globals(cmd), ...o, noBaseline: o.baseline === false, noFail: o.fail === false, signal: controller.signal }),
     ));
 

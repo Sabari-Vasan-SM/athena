@@ -12,7 +12,7 @@ Athena covers check categories similar to those of tools such as SonarQube and C
 | Vulnerable dependencies | Ecosystem audit tools: npm, pnpm, pip-audit, govulncheck, cargo audit, composer audit | OSV-Scanner, Trivy |
 | Code (SAST) | `athena-sast`: 54 rules for JavaScript, TypeScript, Python, Go, Java, PHP, Ruby | Semgrep (local config only) |
 | Infrastructure as code | `athena-iac`: 25 rules for Dockerfiles, Kubernetes, Terraform, GitHub Actions and Compose | Trivy (misconfiguration) |
-| Change review | `athena-review`: 14 checks on a diff | — |
+| Change review | `athena-review`: 18 checks on a diff | — |
 | Licences | `athena-licenses`: local-only check against `licenses.deny` / `licenses.warn` | — |
 | SBOM | `athena sbom`: deterministic CycloneDX 1.6 and SPDX 2.3 from lockfiles | — |
 | Maintainability | `athena-quality`: JS/TS complexity, length and duplicate-block checks (off in default gate) | — |
@@ -155,7 +155,11 @@ Only literal configuration is evaluated. Values that come from Terraform variabl
 - `review/invalid-suppression` — Inline suppression with no valid rule id
 - `review/knowledge` — Project knowledge out of date
 - `review/large-files` — Large files added
+- `review/large-pr` — Large change
 - `review/leftovers` — TODO/FIXME or debug statements added
+- `review/lockfile-drift` — Manifest changed without lockfile
+- `review/memory-changed` — Project memory changed
+- `review/only-skip` — Focused or skipped tests added
 - `review/policy-weakened` — Security policy changed on this branch
 - `review/skipped` — Changed files not checked
 - `review/suppression-without-reason` — Inline suppression without a reason
