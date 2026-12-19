@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-12-19
 
 - `athena open` (Web UI 2.0): lazy-loaded page chunks (`React.lazy`), skip-to-content accessibility link, scroll-to-top on navigation, plus new **Findings & Gate** (`/findings`), **Doctor** (`/doctor`), and **AI Settings** (`/ai`) pages backed by `/api/findings`, `/api/findings/:prefix/triage`, `/api/scan`, `/api/coverage`, `/api/policy`, `/api/ai`, `/api/ai/consent` and `/api/doctor`.
 - 1.0 hardening: generated JSON Schemas in `schemas/` (`finding`, `scan-result`, `policy`, `baseline`, `triage`), `docs/MIGRATION.md` (0.2 → 1.0), and the 1.0 threat model in `SECURITY.md`.
