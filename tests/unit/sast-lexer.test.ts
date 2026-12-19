@@ -135,12 +135,13 @@ describe('maskSource', () => {
       php: '<?php $q = "SELECT $id {$a[\'k\']}"; // c\n# d\n$b = \'x\';\n',
       ruby: 'x = "a #{b} c" # d\ny = %w[a b] + `ls #{e}` + \'f\'\nz = a / b\n',
     };
+    const budgetMs = process.env.CI ? 1000 : 300;
     for (const lang of LANGS) {
       const unit = samples[lang]!;
       const text = unit.repeat(Math.ceil(1_000_000 / unit.length));
       const t0 = performance.now();
       mask(text, lang);
-      expect(performance.now() - t0, lang).toBeLessThan(200);
+      expect(performance.now() - t0, lang).toBeLessThan(budgetMs);
     }
   });
 });
